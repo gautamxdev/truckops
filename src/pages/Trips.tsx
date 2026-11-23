@@ -77,17 +77,29 @@ const SORT_OPTIONS: { id: TripSort; label: string }[] = [
   { id: 'balance_desc', label: 'Most balance due' },
 ]
 
+/** Signed difference that treats two -Infinity values (no margin) as equal instead of NaN. */
+function numberDesc(a: number, b: number) {
+  return a === b ? 0 : b - a
+}
+
+/** Ties fall back to the latest departure, then trip id, so equal values keep a stable order. */
+function byDepartureDesc(a: Trip, b: Trip) {
+  return b.departureDate.localeCompare(a.departureDate) || a.id.localeCompare(b.id)
+}
+
 function compareTrips(a: Trip, b: Trip, sort: TripSort) {
   switch (sort) {
     case 'eta_asc':
-      return a.etaDate.localeCompare(b.etaDate)
+      return a.etaDate.localeCompare(b.etaDate) || byDepartureDesc(a, b)
     case 'margin_pct_desc':
-      return (marginPct(b) ?? -Infinity) - (marginPct(a) ?? -Infinity)
+      return (
+        numberDesc(marginPct(a) ?? -Infinity, marginPct(b) ?? -Infinity) || byDepartureDesc(a, b)
+      )
     case 'balance_desc':
-      return balanceDue(b) - balanceDue(a)
+      return balanceDue(b) - balanceDue(a) || byDepartureDesc(a, b)
     case 'departure_desc':
     default:
-      return b.departureDate.localeCompare(a.departureDate)
+      return byDepartureDesc(a, b)
   }
 }
 

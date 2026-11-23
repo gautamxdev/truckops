@@ -79,12 +79,13 @@ function compareTrucks(a: Truck, b: Truck, sort: TruckSort) {
         nextDocExpiry(a).localeCompare(nextDocExpiry(b)) ||
         a.plate.localeCompare(b.plate)
       )
+    // Equal values fall back to plate order so ties list the same way every time.
     case 'capacity_desc':
-      return b.capacityTons - a.capacityTons
+      return b.capacityTons - a.capacityTons || a.plate.localeCompare(b.plate)
     case 'service_desc':
-      return kmSinceService(b) - kmSinceService(a)
+      return kmSinceService(b) - kmSinceService(a) || a.plate.localeCompare(b.plate)
     case 'odometer_desc':
-      return b.odometerKm - a.odometerKm
+      return b.odometerKm - a.odometerKm || a.plate.localeCompare(b.plate)
     case 'plate_asc':
     default:
       return a.plate.localeCompare(b.plate)

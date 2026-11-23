@@ -38,10 +38,11 @@ const SORT_OPTIONS: { id: DriverSort; label: string }[] = [
 
 function compareDrivers(a: Driver, b: Driver, sort: DriverSort) {
   switch (sort) {
+    // Equal values fall back to name order so ties list the same way every time.
     case 'experience_desc':
-      return b.experienceYears - a.experienceYears
+      return b.experienceYears - a.experienceYears || a.name.localeCompare(b.name)
     case 'licence_asc':
-      return a.licenceExpiry.localeCompare(b.licenceExpiry)
+      return a.licenceExpiry.localeCompare(b.licenceExpiry) || a.name.localeCompare(b.name)
     case 'name_asc':
     default:
       return a.name.localeCompare(b.name)
