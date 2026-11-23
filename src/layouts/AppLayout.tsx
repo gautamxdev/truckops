@@ -188,6 +188,17 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen bg-slate-100 flex">
+      {/* Keyboard users skip the sidebar's five links and land on the page content. */}
+      <a
+        href="#app-main"
+        onClick={(e) => {
+          e.preventDefault()
+          mainRef.current?.focus()
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-amber-500 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-950 focus:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+      >
+        Skip to main content
+      </a>
       <aside className="hidden lg:flex w-60 shrink-0 bg-slate-900 text-slate-100 flex-col border-r border-slate-800">
         {renderSidebar({ mobile: false })}
       </aside>
@@ -242,7 +253,12 @@ export default function AppLayout() {
             </div>
           </div>
         </header>
-        <main ref={mainRef} className="flex-1 p-4 sm:p-6 overflow-auto">
+        <main
+          ref={mainRef}
+          id="app-main"
+          tabIndex={-1}
+          className="flex-1 p-4 sm:p-6 overflow-auto focus:outline-none"
+        >
           {/* Pages read their filters from the query string once, on mount. Keying by the full
               URL remounts the page when only ?status= / ?q= change (sidebar link to the same
               page, back/forward between filtered views), so stale filters never linger. */}
