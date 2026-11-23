@@ -243,7 +243,10 @@ export default function AppLayout() {
           </div>
         </header>
         <main ref={mainRef} className="flex-1 p-4 sm:p-6 overflow-auto">
-          <Outlet />
+          {/* Pages read their filters from the query string once, on mount. Keying by the full
+              URL remounts the page when only ?status= / ?q= change (sidebar link to the same
+              page, back/forward between filtered views), so stale filters never linger. */}
+          <Outlet key={`${location.pathname}${location.search}`} />
         </main>
       </div>
     </div>
