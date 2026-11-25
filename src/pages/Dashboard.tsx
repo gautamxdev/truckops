@@ -301,7 +301,7 @@ export default function Dashboard() {
         <div className="space-y-4">
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm p-5">
             <div className="flex items-center gap-2 text-amber-700 mb-3">
-              <Fuel className="h-4 w-4" />
+              <Fuel className="h-4 w-4" aria-hidden="true" />
               <h2 className="font-display font-semibold text-sm">Diesel & toll burn</h2>
             </div>
             <dl className="space-y-2 text-sm">
@@ -323,7 +323,7 @@ export default function Dashboard() {
           {docAlerts.length > 0 ? (
             <div className="rounded-xl border border-orange-200 bg-orange-50 p-5">
               <div className="flex items-center gap-2 text-orange-800 mb-2">
-                <AlertTriangle className="h-4 w-4" />
+                <AlertTriangle className="h-4 w-4" aria-hidden="true" />
                 <h2 className="font-display font-semibold text-sm">
                   Docs, licences & service
                 </h2>

@@ -132,7 +132,7 @@ export default function AppLayout() {
       <div className="h-16 px-4 flex items-center justify-between gap-2.5 border-b border-slate-800">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="h-8 w-8 rounded-lg bg-amber-500 flex items-center justify-center shrink-0">
-            <Truck className="h-4 w-4 text-slate-950" strokeWidth={2.5} />
+            <Truck className="h-4 w-4 text-slate-950" strokeWidth={2.5} aria-hidden="true" />
           </div>
           <div className="min-w-0">
             <div className="font-display font-bold text-sm leading-none">TruckOps</div>
@@ -149,7 +149,7 @@ export default function AppLayout() {
             aria-label="Close navigation"
             onClick={() => setMobileNavOpen(false)}
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         ) : null}
       </div>
@@ -169,7 +169,7 @@ export default function AppLayout() {
               }`
             }
           >
-            <item.icon className="h-4 w-4 shrink-0" />
+            <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
             {item.label}
           </NavLink>
         ))}
@@ -179,7 +179,7 @@ export default function AppLayout() {
           to="/"
           className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-slate-500 hover:text-slate-300 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
         >
-          <ChevronLeft className="h-3.5 w-3.5" />
+          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to marketing site
         </Link>
       </div>
@@ -239,7 +239,7 @@ export default function AppLayout() {
               aria-controls={drawerId}
               onClick={() => setMobileNavOpen(true)}
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
             <div className="min-w-0">
               <p className="text-xs text-slate-500 truncate">Demo fleet · Western & South India</p>
