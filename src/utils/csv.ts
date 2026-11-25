@@ -1,6 +1,15 @@
+/**
+ * Spreadsheet apps run text cells that start with =, +, -, @, tab or CR as formulas.
+ * Prefix those with an apostrophe so a typed description like "=HYPERLINK(...)" stays text.
+ * Numbers are left alone so negative amounts still sum.
+ */
+export function neutraliseFormula(text: string): string {
+  return /^[=+\-@\t\r]/.test(text) ? `'${text}` : text
+}
+
 /** Quote a CSV cell when it contains a comma, quote or line break (RFC 4180). */
 export function csvCell(value: string | number): string {
-  const text = String(value)
+  const text = typeof value === 'number' ? String(value) : neutraliseFormula(value)
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
 
