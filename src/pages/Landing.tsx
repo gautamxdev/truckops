@@ -121,10 +121,10 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="features" className="border-t border-slate-800/80 bg-slate-900/40">
+        <section id="features" aria-labelledby="features-heading" className="border-t border-slate-800/80 bg-slate-900/40">
           <div className="mx-auto max-w-6xl px-4 py-20">
             <div className="max-w-xl mb-12">
-              <h2 className="font-display text-3xl font-bold tracking-tight">
+              <h2 id="features-heading" className="font-display text-3xl font-bold tracking-tight">
                 Everything that keeps a truck moving
               </h2>
               <p className="mt-3 text-slate-400">
@@ -132,9 +132,9 @@ export default function Landing() {
                 spreadsheet mess.
               </p>
             </div>
-            <div className="grid sm:grid-cols-2 gap-5">
+            <ul className="grid sm:grid-cols-2 gap-5">
               {features.map((f) => (
-                <div
+                <li
                   key={f.title}
                   className="rounded-2xl border border-slate-800 bg-slate-950/50 p-6 hover:border-amber-500/30 transition"
                 >
@@ -143,18 +143,18 @@ export default function Landing() {
                   </div>
                   <h3 className="font-display font-semibold text-lg">{f.title}</h3>
                   <p className="mt-2 text-sm text-slate-400 leading-relaxed">{f.body}</p>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
 
-        <section id="how" className="border-t border-slate-800/80">
+        <section id="how" aria-labelledby="how-heading" className="border-t border-slate-800/80">
           <div className="mx-auto max-w-6xl px-4 py-20">
-            <h2 className="font-display text-3xl font-bold tracking-tight mb-10">
+            <h2 id="how-heading" className="font-display text-3xl font-bold tracking-tight mb-10">
               A day on the road, in three screens
             </h2>
-            <div className="grid md:grid-cols-3 gap-6">
+            <ol className="grid md:grid-cols-3 gap-6">
               {[
                 {
                   step: '01',
@@ -175,16 +175,20 @@ export default function Landing() {
                   body: 'POD in, balance due, trip P&L visible. Know which lanes are worth repeating.',
                 },
               ].map((item) => (
-                <div key={item.step} className="relative rounded-2xl border border-slate-800 p-6">
-                  <div className="text-amber-500/40 font-display text-4xl font-bold absolute top-4 right-5">
+                <li key={item.step} className="relative rounded-2xl border border-slate-800 p-6">
+                  {/* The <ol> already numbers the steps for screen readers. */}
+                  <div
+                    aria-hidden="true"
+                    className="text-amber-500/40 font-display text-4xl font-bold absolute top-4 right-5"
+                  >
                     {item.step}
                   </div>
                   <item.icon className="h-6 w-6 text-amber-400 mb-4" aria-hidden="true" />
                   <h3 className="font-display font-semibold text-lg">{item.title}</h3>
                   <p className="mt-2 text-sm text-slate-400">{item.body}</p>
-                </div>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
         </section>
 
