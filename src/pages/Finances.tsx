@@ -263,7 +263,7 @@ export default function Finances() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display font-semibold text-slate-900">Recent expenses</h2>
               <div className="flex items-center gap-3">
-                <p className="text-xs text-slate-500">
+                <p role="status" aria-live="polite" aria-atomic="true" className="text-xs text-slate-500">
                   {filteredExpenses.length} item{filteredExpenses.length === 1 ? '' : 's'} ·{' '}
                   {formatInr(filteredTotal)}
                 </p>
