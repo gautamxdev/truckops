@@ -332,13 +332,15 @@ export default function Dashboard() {
                 {docAlerts.map((a) => (
                   <li key={a.id}>
                     {a.kind === 'licence' ? (
-                      <span
-                        className={
-                          a.severity === 'expired' ? 'font-semibold text-red-800' : undefined
-                        }
+                      <Link
+                        to={`/app/drivers?q=${encodeURIComponent(a.label)}`}
+                        title={`Open ${a.label} in Drivers`}
+                        className={`rounded underline decoration-orange-300 underline-offset-2 hover:decoration-current focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1 ${
+                          a.severity === 'expired' ? 'font-semibold text-red-800' : ''
+                        }`}
                       >
                         {a.label}
-                      </span>
+                      </Link>
                     ) : (
                       <Link
                         to={`/app/trucks?q=${encodeURIComponent(a.label)}`}
