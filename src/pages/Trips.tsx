@@ -10,12 +10,19 @@ import { formatDateIn, overdueByLabel, todayIso } from '../utils/dates'
 import { telHref, whatsappHref } from '../utils/phone'
 import { plateMatches } from '../utils/plates'
 
+const STATUS_LABEL: Record<TripStatus, string> = {
+  planned: 'Planned',
+  in_transit: 'In transit',
+  delivered: 'Delivered',
+  settled: 'Settled',
+}
+
 const STATUS_FILTERS: { id: 'all' | TripStatus; label: string }[] = [
   { id: 'all', label: 'All' },
-  { id: 'planned', label: 'Planned' },
-  { id: 'in_transit', label: 'In transit' },
-  { id: 'delivered', label: 'Delivered' },
-  { id: 'settled', label: 'Settled' },
+  { id: 'planned', label: STATUS_LABEL.planned },
+  { id: 'in_transit', label: STATUS_LABEL.in_transit },
+  { id: 'delivered', label: STATUS_LABEL.delivered },
+  { id: 'settled', label: STATUS_LABEL.settled },
 ]
 
 function parseStatusParam(value: string | null): 'all' | TripStatus {
@@ -178,7 +185,8 @@ export default function Trips() {
         t.id,
         t.origin,
         t.destination,
-        t.status,
+        // Same wording as the status chips, not the raw "in_transit" key.
+        STATUS_LABEL[t.status],
         t.cargo,
         truckById(t.truckId)?.plate ?? '',
         driverById(t.driverId)?.name ?? '',
