@@ -2,7 +2,15 @@ import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Download, Fuel, Receipt, Search, Wrench, Wallet } from 'lucide-react'
 import StatCard from '../components/StatCard'
-import { expenses, financeSummary, formatInr, tripById, trips, truckById } from '../data/mock'
+import {
+  driverById,
+  expenses,
+  financeSummary,
+  formatInr,
+  tripById,
+  trips,
+  truckById,
+} from '../data/mock'
 import type { Expense } from '../types'
 import { formatDateIn, todayIso } from '../utils/dates'
 import { downloadCsv, toCsv } from '../utils/csv'
@@ -102,11 +110,14 @@ export default function Finances() {
       const trip = e.tripId ? tripById(e.tripId) : undefined
       const lane = trip ? `${trip.origin} ${trip.destination}`.toLowerCase() : ''
       const plate = trip ? truckById(trip.truckId)?.plate : undefined
+      // Driver name too, so a driver's diesel and advances can be pulled up like on Trips.
+      const driverName = trip ? (driverById(trip.driverId)?.name.toLowerCase() ?? '') : ''
       return (
         e.description.toLowerCase().includes(q) ||
         categoryLabel[e.category].toLowerCase().includes(q) ||
         lane.includes(q) ||
-        plateMatches(plate, q)
+        plateMatches(plate, q) ||
+        driverName.includes(q)
       )
     }
   }, [scopeFilter, query, largeOnly])
@@ -286,14 +297,14 @@ export default function Finances() {
                   aria-hidden="true"
                 />
                 <label htmlFor="expense-search" className="sr-only">
-                  Search expenses by description, category, trip lane, or truck plate
+                  Search expenses by description, category, trip lane, truck plate, or driver
                 </label>
                 <input
                   id="expense-search"
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search description, category, lane, plate…"
+                  placeholder="Search description, lane, plate, driver…"
                   className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/40"
                 />
               </div>
