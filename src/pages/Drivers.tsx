@@ -7,7 +7,7 @@ import type { Driver, DriverStatus, Trip } from '../types'
 
 import { downloadCsv, toCsv } from '../utils/csv'
 import { dueInLabel, formatDateIn, isDueSoon, isExpired, overdueByLabel, todayIso } from '../utils/dates'
-import { plateMatches } from '../utils/plates'
+import { normalizePlate, plateMatches } from '../utils/plates'
 import { phoneDigits, telHref, whatsappHref } from '../utils/phone'
 
 const STATUS_LABEL: Record<DriverStatus, string> = {
@@ -87,6 +87,15 @@ function phoneMatches(phone: string, query: string) {
   return digits.length >= 4 && phoneDigits(phone).includes(digits)
 }
 
+/**
+ * True when a search matches a driving licence number, ignoring case, spaces and dashes,
+ * so "MH14 20110012345" or "mh-14-2011-0012345" copied off the card finds "MH1420110012345".
+ */
+function licenceMatches(licenceNo: string, query: string) {
+  const q = normalizePlate(query)
+  return q.length > 0 && normalizePlate(licenceNo).includes(q)
+}
+
 function LicenceDate({ value }: { value: string }) {
   const expired = isExpired(value)
   const soon = isDueSoon(value)
@@ -143,7 +152,7 @@ export default function Drivers() {
         d.phone.toLowerCase().includes(q) ||
         phoneMatches(d.phone, q) ||
         d.homeBase.toLowerCase().includes(q) ||
-        d.licenceNo.toLowerCase().includes(q)
+        licenceMatches(d.licenceNo, q)
       )
     })
     return matches.sort((a, b) => compareDrivers(a, b, sort))
