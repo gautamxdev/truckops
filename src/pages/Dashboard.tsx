@@ -279,7 +279,7 @@ export default function Dashboard() {
                         href={waHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`WhatsApp ${driver.name}`}
+                        aria-label={`WhatsApp ${driver.name} (opens in a new tab)`}
                         title={`WhatsApp ${driver.name}`}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-emerald-700 hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
                       >

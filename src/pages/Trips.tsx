@@ -443,7 +443,7 @@ export default function Trips() {
                               href={waHref}
                               target="_blank"
                               rel="noopener noreferrer"
-                              aria-label={`WhatsApp ${driver.name}`}
+                              aria-label={`WhatsApp ${driver.name} (opens in a new tab)`}
                               className="inline-flex items-center gap-1 rounded text-xs font-medium text-emerald-700 hover:text-emerald-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
                             >
                               <MessageCircle className="h-3 w-3" aria-hidden="true" />
