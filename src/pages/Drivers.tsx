@@ -134,8 +134,16 @@ export default function Drivers() {
   const [statusFilter, setStatusFilter] = useState<'all' | DriverStatus>(() =>
     parseStatusParam(searchParams.get('status')),
   )
-  const [licenceAlertsOnly, setLicenceAlertsOnly] = useState(false)
-  const [unassignedOnly, setUnassignedOnly] = useState(false)
+  // ?licence=1 opens with "Licence alerts" on; ?unassigned=1 with "Unassigned" on. Ignored when
+  // no driver qualifies, since the chip is hidden then and the filter could not be switched off.
+  const [licenceAlertsOnly, setLicenceAlertsOnly] = useState(
+    () =>
+      searchParams.get('licence') === '1' &&
+      drivers.some((d) => hasLicenceAlert(d.licenceExpiry)),
+  )
+  const [unassignedOnly, setUnassignedOnly] = useState(
+    () => searchParams.get('unassigned') === '1' && drivers.some((d) => !d.assignedTruckId),
+  )
   const [sort, setSort] = useState<DriverSort>('name_asc')
 
   const filtered = useMemo(() => {
