@@ -164,16 +164,19 @@ export default function Finances() {
   }
 
   const exportCsv = () => {
-    const header = ['Date', 'Description', 'Category', 'Lane', 'Truck', 'Amount (INR)']
+    const header = ['Date', 'Description', 'Category', 'Lane', 'Truck', 'Driver', 'Amount (INR)']
     const rows = filteredExpenses.map((e) => {
       const trip = e.tripId ? tripById(e.tripId) : undefined
       const plate = trip ? truckById(trip.truckId)?.plate ?? '' : ''
+      // The search matches the trip's driver, so the sheet says who it was too.
+      const driverName = trip ? driverById(trip.driverId)?.name ?? '' : ''
       return [
         e.date,
         e.description,
         categoryLabel[e.category],
         trip ? `${trip.origin} - ${trip.destination}` : 'Fleet / ops',
         plate,
+        driverName,
         e.amountInr,
       ]
     })
