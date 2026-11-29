@@ -425,7 +425,7 @@ export default function Trips() {
                       ) : null}
                     </div>
                     <p className="text-sm text-slate-500 mt-1">
-                      {trip.cargo} · {trip.distanceKm} km · {truck?.plate} · {driver?.name}
+                      {trip.cargo} · {trip.distanceKm.toLocaleString('en-IN')} km · {truck?.plate} · {driver?.name}
                       {(callHref || waHref) && driver ? (
                         <span className="ml-2 inline-flex items-center gap-2">
                           {callHref ? (
