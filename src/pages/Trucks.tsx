@@ -133,8 +133,14 @@ export default function Trucks() {
   const [statusFilter, setStatusFilter] = useState<'all' | TruckStatus>(() =>
     parseStatusParam(searchParams.get('status')),
   )
-  const [alertsOnly, setAlertsOnly] = useState(false)
-  const [docsOnly, setDocsOnly] = useState(false)
+  // ?alerts=1 opens with "Needs attention" on; ?docs=1 with "Docs alert" on. Ignored when no
+  // truck qualifies, since the chip is hidden then and the filter could not be switched off.
+  const [alertsOnly, setAlertsOnly] = useState(
+    () => searchParams.get('alerts') === '1' && trucks.some((t) => needsAttention(t)),
+  )
+  const [docsOnly, setDocsOnly] = useState(
+    () => searchParams.get('docs') === '1' && trucks.some((t) => hasDocsAlert(t)),
+  )
   const [sort, setSort] = useState<TruckSort>('plate_asc')
 
   const filtered = useMemo(() => {
