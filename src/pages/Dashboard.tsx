@@ -36,6 +36,7 @@ type DocAlert = {
 export default function Dashboard() {
   const onTrip = trucks.filter((t) => t.status === 'on_trip').length
   const available = trucks.filter((t) => t.status === 'available').length
+  const driversOnTrip = drivers.filter((d) => d.status === 'on_trip').length
   // Soonest ETA first so overdue and arriving-today trips sit at the top.
   const activeTrips = trips
     .filter((t) => t.status === 'in_transit' || t.status === 'planned')
@@ -151,8 +152,10 @@ export default function Dashboard() {
         <StatCard
           label="Drivers rostered"
           value={String(drivers.length)}
-          hint={`${drivers.filter((d) => d.status === 'on_trip').length} on trip`}
+          hint={`${driversOnTrip} on trip`}
           icon={Users}
+          to="/app/drivers?status=on_trip"
+          linkLabel={`Drivers rostered: ${drivers.length}, ${driversOnTrip} on trip. View drivers on trip`}
         />
         <StatCard
           label="Active trips"
