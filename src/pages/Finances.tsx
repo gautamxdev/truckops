@@ -85,12 +85,20 @@ function categoryFromParam(value: string | null): 'all' | ExpenseCategory {
   return match ? match.id : 'all'
 }
 
+/** Read ?scope=trip|fleet; anything else shows all scopes. */
+function scopeFromParam(value: string | null): ExpenseScope {
+  const match = SCOPE_FILTERS.find((f) => f.id === value)
+  return match ? match.id : 'all'
+}
+
 export default function Finances() {
   const [searchParams] = useSearchParams()
   const [categoryFilter, setCategoryFilter] = useState<'all' | ExpenseCategory>(() =>
     categoryFromParam(searchParams.get('category')),
   )
-  const [scopeFilter, setScopeFilter] = useState<ExpenseScope>('all')
+  const [scopeFilter, setScopeFilter] = useState<ExpenseScope>(() =>
+    scopeFromParam(searchParams.get('scope')),
+  )
   const [query, setQuery] = useState(() => searchParams.get('q') ?? '')
   // ?trip=<trip id> narrows the list to one trip's costs (Trips cards link here). Unknown ids are ignored.
   const [tripFilter, setTripFilter] = useState<string | null>(() => {
@@ -99,7 +107,11 @@ export default function Finances() {
   })
   const filterTrip = tripFilter ? tripById(tripFilter) : undefined
   const [sortBy, setSortBy] = useState<ExpenseSort>('newest')
-  const [largeOnly, setLargeOnly] = useState(false)
+  // ?large=1 opens with the large-amount chip on; ignored when no line item is large, since the
+  // chip is hidden then and the filter could not be switched off.
+  const [largeOnly, setLargeOnly] = useState(
+    () => searchParams.get('large') === '1' && expenses.some((e) => isLargeExpense(e)),
+  )
 
   const settledFreight = trips
     .filter((t) => t.status === 'settled' || t.status === 'delivered')
