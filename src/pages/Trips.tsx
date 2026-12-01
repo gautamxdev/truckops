@@ -214,6 +214,19 @@ export default function Trips() {
     downloadCsv(`truckops-trips-${todayIso()}.csv`, toCsv([header, ...rows]))
   }
 
+  // Money on the trips currently shown, so a filtered view reads as a mini P&L.
+  const shownTotals = useMemo(
+    () =>
+      filtered.reduce(
+        (acc, t) => ({
+          freight: acc.freight + t.freightInr,
+          balance: acc.balance + (hasBalanceDue(t) ? balanceDue(t) : 0),
+        }),
+        { freight: 0, balance: 0 },
+      ),
+    [filtered],
+  )
+
   const overdueCount = useMemo(
     () => trips.filter((t) => isEtaOverdue(t)).length,
     [],
@@ -534,8 +547,15 @@ export default function Trips() {
         </ul>
       )}
 
-      <p role="status" aria-live="polite" className="text-xs text-slate-500">
+      <p role="status" aria-live="polite" aria-atomic="true" className="text-xs text-slate-500">
         Showing {filtered.length} of {trips.length} trips
+        {filtered.length > 0 ? (
+          <>
+            {' · '}
+            {formatInr(shownTotals.freight)} freight
+            {shownTotals.balance > 0 ? <> · {formatInr(shownTotals.balance)} to collect</> : null}
+          </>
+        ) : null}
       </p>
     </div>
   )
