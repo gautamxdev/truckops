@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Download, Fuel, Receipt, Search, Wrench, Wallet } from 'lucide-react'
+import { Download, Fuel, Receipt, Search, Wrench, Wallet, X } from 'lucide-react'
 import StatCard from '../components/StatCard'
 import {
   driverById,
@@ -92,6 +92,12 @@ export default function Finances() {
   )
   const [scopeFilter, setScopeFilter] = useState<ExpenseScope>('all')
   const [query, setQuery] = useState(() => searchParams.get('q') ?? '')
+  // ?trip=<trip id> narrows the list to one trip's costs (Trips cards link here). Unknown ids are ignored.
+  const [tripFilter, setTripFilter] = useState<string | null>(() => {
+    const id = searchParams.get('trip')
+    return id && tripById(id) ? id : null
+  })
+  const filterTrip = tripFilter ? tripById(tripFilter) : undefined
   const [sortBy, setSortBy] = useState<ExpenseSort>('newest')
   const [largeOnly, setLargeOnly] = useState(false)
 
@@ -103,6 +109,7 @@ export default function Finances() {
   const otherFiltersMatch = useMemo(() => {
     const q = query.trim().toLowerCase()
     return (e: Expense) => {
+      if (tripFilter && e.tripId !== tripFilter) return false
       if (scopeFilter === 'trip' && !e.tripId) return false
       if (scopeFilter === 'fleet' && e.tripId) return false
       if (largeOnly && !isLargeExpense(e)) return false
@@ -120,7 +127,7 @@ export default function Finances() {
         driverName.includes(q)
       )
     }
-  }, [scopeFilter, query, largeOnly])
+  }, [tripFilter, scopeFilter, query, largeOnly])
 
   const categoryCounts = useMemo(() => {
     const counts: Record<'all' | ExpenseCategory, number> = {
@@ -158,6 +165,7 @@ export default function Finances() {
 
   const clearFilters = () => {
     setQuery('')
+    setTripFilter(null)
     setCategoryFilter('all')
     setScopeFilter('all')
     setLargeOnly(false)
@@ -391,12 +399,23 @@ export default function Finances() {
                   Large ≥{formatInr(LARGE_EXPENSE_INR)} ({largeCount})
                 </button>
               ) : null}
+              {filterTrip ? (
+                <button
+                  type="button"
+                  onClick={() => setTripFilter(null)}
+                  aria-label={`Remove trip filter: ${filterTrip.origin} to ${filterTrip.destination}`}
+                  className="inline-flex items-center gap-1 rounded-full bg-sky-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-sky-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                >
+                  Trip: {filterTrip.origin} → {filterTrip.destination}
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              ) : null}
             </div>
           </div>
           {filteredExpenses.length === 0 ? (
             <div className="px-5 py-10 text-center">
               <p className="text-sm text-slate-500">
-                No expenses match this search, category, scope, or large-amount filter.
+                No expenses match this search, trip, category, scope, or large-amount filter.
               </p>
               <button
                 type="button"

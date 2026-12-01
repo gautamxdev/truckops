@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, Download, MessageCircle, Phone, Search } from 'lucide-react'
 import StatusBadge from '../components/StatusBadge'
-import { driverById, formatInr, trips, truckById } from '../data/mock'
+import { driverById, expenses, formatInr, trips, truckById } from '../data/mock'
 import type { Trip, TripStatus } from '../types'
 
 import { downloadCsv, toCsv } from '../utils/csv'
@@ -36,6 +36,12 @@ function isEtaOverdue(trip: Trip, today = todayIso()) {
     trip.etaDate < today
   )
 }
+
+/** Logged expense lines per trip, so cards can link to that trip's costs in Finances. */
+const EXPENSE_COUNT_BY_TRIP = expenses.reduce<Record<string, number>>((acc, e) => {
+  if (e.tripId) acc[e.tripId] = (acc[e.tripId] ?? 0) + 1
+  return acc
+}, {})
 
 function margin(trip: Trip) {
   return trip.freightInr - trip.dieselInr - trip.tollInr
@@ -403,6 +409,7 @@ export default function Trips() {
             const overdue = isEtaOverdue(trip)
             const thin = isThinMargin(trip)
             const owes = hasBalanceDue(trip)
+            const expenseCount = EXPENSE_COUNT_BY_TRIP[trip.id] ?? 0
             const canReachDriver =
               trip.status === 'planned' || trip.status === 'in_transit'
             const callHref = canReachDriver ? telHref(driver?.phone) : null
@@ -485,6 +492,18 @@ export default function Trips() {
                         <span className="sr-only"> (ETA {overdueByLabel(trip.etaDate)})</span>
                       ) : null}
                     </p>
+                    {expenseCount > 0 ? (
+                      <Link
+                        to={`/app/finances?trip=${encodeURIComponent(trip.id)}`}
+                        className="mt-1 inline-block rounded text-xs font-medium text-sky-700 hover:text-sky-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
+                      >
+                        {expenseCount} expense{expenseCount === 1 ? '' : 's'} logged
+                        <span className="sr-only">
+                          {' '}
+                          for {trip.origin} to {trip.destination} — open in Finances
+                        </span>
+                      </Link>
+                    ) : null}
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-slate-500">Freight</p>
