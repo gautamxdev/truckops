@@ -118,14 +118,16 @@ export default function Trips() {
     parseStatusParam(searchParams.get('status')),
   )
   const [query, setQuery] = useState(() => searchParams.get('q') ?? '')
+  // Flag deep links are ignored when no trip qualifies: the chip is hidden then, so the
+  // filter could not be switched off and the page would open on an empty list.
   const [overdueOnly, setOverdueOnly] = useState(
-    () => searchParams.get('overdue') === '1',
+    () => searchParams.get('overdue') === '1' && trips.some((t) => isEtaOverdue(t)),
   )
   const [thinMarginOnly, setThinMarginOnly] = useState(
-    () => searchParams.get('thin') === '1',
+    () => searchParams.get('thin') === '1' && trips.some((t) => isThinMargin(t)),
   )
   const [balanceDueOnly, setBalanceDueOnly] = useState(
-    () => searchParams.get('balance') === '1',
+    () => searchParams.get('balance') === '1' && trips.some((t) => hasBalanceDue(t)),
   )
   const [sort, setSort] = useState<TripSort>('departure_desc')
 
