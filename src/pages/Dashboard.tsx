@@ -173,8 +173,8 @@ export default function Dashboard() {
 
       {toCollectInr > 0 ? (
         <Link
-          to="/app/trips?balance=1"
-          aria-label={`Cash to collect: ${formatInr(toCollectInr)} on ${unsettledWithBalance.length} unsettled trip${unsettledWithBalance.length === 1 ? '' : 's'}. View these trips`}
+          to="/app/trips?balance=1&sort=balance_desc"
+          aria-label={`Cash to collect: ${formatInr(toCollectInr)} on ${unsettledWithBalance.length} unsettled trip${unsettledWithBalance.length === 1 ? '' : 's'}. View these trips, most due first`}
           className="rounded-xl border border-sky-200 bg-sky-50 px-5 py-4 flex flex-wrap items-center justify-between gap-3 hover:bg-sky-100/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
         >
           <div className="flex items-start gap-3">

@@ -84,6 +84,12 @@ const SORT_OPTIONS: { id: TripSort; label: string }[] = [
   { id: 'balance_desc', label: 'Most balance due' },
 ]
 
+/** Read a sort order from ?sort= so links can open, e.g., most balance due first. */
+function parseSortParam(value: string | null): TripSort {
+  const match = SORT_OPTIONS.find((o) => o.id === value)
+  return match ? match.id : 'departure_desc'
+}
+
 /** Signed difference that treats two -Infinity values (no margin) as equal instead of NaN. */
 function numberDesc(a: number, b: number) {
   return a === b ? 0 : b - a
@@ -129,7 +135,8 @@ export default function Trips() {
   const [balanceDueOnly, setBalanceDueOnly] = useState(
     () => searchParams.get('balance') === '1' && trips.some((t) => hasBalanceDue(t)),
   )
-  const [sort, setSort] = useState<TripSort>('departure_desc')
+  // ?sort=eta_asc|margin_pct_desc|balance_desc picks the order; unknown values keep latest departure.
+  const [sort, setSort] = useState<TripSort>(() => parseSortParam(searchParams.get('sort')))
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
