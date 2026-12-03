@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { AlertTriangle, Download, MessageCircle, Phone, Search } from 'lucide-react'
+import { AlertTriangle, Download, MessageCircle, Phone, Search, X } from 'lucide-react'
 import StatusBadge from '../components/StatusBadge'
-import { driverById, expenses, formatInr, trips, truckById } from '../data/mock'
+import { driverById, expenses, formatInr, tripById, trips, truckById } from '../data/mock'
 import type { Trip, TripStatus } from '../types'
 
 import { downloadCsv, toCsv } from '../utils/csv'
@@ -143,10 +143,18 @@ export default function Trips() {
   )
   // ?sort=eta_asc|margin_pct_desc|balance_desc picks the order; unknown values keep latest departure.
   const [sort, setSort] = useState<TripSort>(() => parseSortParam(searchParams.get('sort')))
+  // ?trip=<trip id> narrows the list to that one trip (Finances and Dashboard link here).
+  // Unknown ids are ignored so a stale link still opens the full list.
+  const [tripFilter, setTripFilter] = useState<string | null>(() => {
+    const id = searchParams.get('trip')
+    return id && tripById(id) ? id : null
+  })
+  const filterTrip = tripFilter ? tripById(tripFilter) : undefined
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     const matches = trips.filter((t) => {
+      if (tripFilter && t.id !== tripFilter) return false
       if (statusFilter !== 'all' && t.status !== statusFilter) return false
       if (overdueOnly && !isEtaOverdue(t)) return false
       if (thinMarginOnly && !isThinMargin(t)) return false
@@ -163,10 +171,11 @@ export default function Trips() {
       )
     })
     return matches.sort((a, b) => compareTrips(a, b, sort))
-  }, [statusFilter, query, overdueOnly, thinMarginOnly, balanceDueOnly, sort])
+  }, [tripFilter, statusFilter, query, overdueOnly, thinMarginOnly, balanceDueOnly, sort])
 
   const clearFilters = () => {
     setQuery('')
+    setTripFilter(null)
     setStatusFilter('all')
     setOverdueOnly(false)
     setThinMarginOnly(false)
@@ -382,12 +391,23 @@ export default function Trips() {
               Balance due ({balanceDueCount})
             </button>
           ) : null}
+          {filterTrip ? (
+            <button
+              type="button"
+              onClick={() => setTripFilter(null)}
+              aria-label={`Remove trip filter: ${filterTrip.origin} to ${filterTrip.destination}`}
+              className="inline-flex items-center gap-1 rounded-full bg-sky-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-sky-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+            >
+              Trip: {filterTrip.origin} → {filterTrip.destination}
+              <X className="h-3 w-3" aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
       </div>
 
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-white px-5 py-10 text-center text-sm text-slate-500 shadow-sm">
-          <p>No trips match this search, status, overdue ETA, thin-margin, or balance-due filter.</p>
+          <p>No trips match this search, trip, status, overdue ETA, thin-margin, or balance-due filter.</p>
           <button
             type="button"
             onClick={clearFilters}
