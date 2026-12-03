@@ -239,7 +239,13 @@ export default function Dashboard() {
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-medium text-slate-900">
-                        {trip.origin} → {trip.destination}
+                        <Link
+                          to={`/app/trips?trip=${encodeURIComponent(trip.id)}`}
+                          className="rounded hover:text-sky-800 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
+                        >
+                          {trip.origin} → {trip.destination}
+                          <span className="sr-only"> — open trip in Trips</span>
+                        </Link>
                       </p>
                       {overdue ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-800">
