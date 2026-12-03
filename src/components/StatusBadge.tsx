@@ -1,4 +1,9 @@
-const styles: Record<string, string> = {
+import type { DriverStatus, TripStatus, TruckStatus } from '../types'
+
+export type BadgeStatus = TruckStatus | DriverStatus | TripStatus
+
+// Keyed by every status so a new one added to the types fails to compile until it has a style.
+const styles: Record<BadgeStatus, string> = {
   on_trip: 'bg-sky-100 text-sky-800',
   available: 'bg-emerald-100 text-emerald-800',
   maintenance: 'bg-orange-100 text-orange-800',
@@ -10,7 +15,7 @@ const styles: Record<string, string> = {
   settled: 'bg-emerald-100 text-emerald-800',
 }
 
-const labels: Record<string, string> = {
+const labels: Record<BadgeStatus, string> = {
   on_trip: 'On trip',
   available: 'Available',
   maintenance: 'Workshop',
@@ -22,14 +27,12 @@ const labels: Record<string, string> = {
   settled: 'Settled',
 }
 
-export default function StatusBadge({ status }: { status: string }) {
+export default function StatusBadge({ status }: { status: BadgeStatus }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-        styles[status] ?? 'bg-slate-100 text-slate-700'
-      }`}
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${styles[status]}`}
     >
-      {labels[status] ?? status}
+      {labels[status]}
     </span>
   )
 }
