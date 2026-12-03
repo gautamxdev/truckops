@@ -468,7 +468,14 @@ export default function Finances() {
                           {trip ? (
                             <span className="text-slate-600">
                               {' '}
-                              · {trip.origin} → {trip.destination}
+                              ·{' '}
+                              <Link
+                                to={`/app/trips?trip=${encodeURIComponent(trip.id)}`}
+                                className="text-sky-700 hover:text-sky-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1 rounded"
+                              >
+                                {trip.origin} → {trip.destination}
+                                <span className="sr-only"> — open trip in Trips</span>
+                              </Link>
                               {plate ? (
                                 <>
                                   {' · '}
