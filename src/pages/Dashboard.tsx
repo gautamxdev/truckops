@@ -168,6 +168,8 @@ export default function Dashboard() {
           value={formatInr(financeSummary.netInr)}
           hint={`Revenue ${formatInr(financeSummary.revenueInr)}`}
           icon={IndianRupee}
+          to="/app/finances"
+          linkLabel={`Month net: ${formatInr(financeSummary.netInr)} on revenue of ${formatInr(financeSummary.revenueInr)}. View the cost breakdown in Finances`}
         />
       </div>
 
