@@ -17,6 +17,9 @@ export function toCsv(rows: (string | number)[][]): string {
   return rows.map((row) => row.map(csvCell).join(',')).join('\r\n')
 }
 
+/** How long a CSV blob URL stays valid after the download link is clicked. */
+export const CSV_URL_REVOKE_DELAY_MS = 30_000
+
 /** Trigger a browser download of CSV text, with a BOM so Excel reads ₹ and → correctly. */
 export function downloadCsv(filename: string, csv: string): void {
   const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' })
@@ -27,6 +30,7 @@ export function downloadCsv(filename: string, csv: string): void {
   document.body.appendChild(link)
   link.click()
   link.remove()
-  // Revoke after the click has been handled so Safari does not cancel the download.
-  setTimeout(() => URL.revokeObjectURL(url), 0)
+  // Firefox and Safari start the download asynchronously after click(); revoking on the
+  // next tick can cancel it or save an empty file, so keep the blob URL alive for a while.
+  setTimeout(() => URL.revokeObjectURL(url), CSV_URL_REVOKE_DELAY_MS)
 }
