@@ -28,6 +28,13 @@ const PAGE_TITLES: Record<string, string> = {
   '/app/finances': 'Finances',
 }
 
+/** Page title for a pathname. Routes match case-insensitively and with a trailing slash,
+    so /app/Trucks/ is still titled Trucks rather than the generic App. */
+function pageTitle(pathname: string): string {
+  const path = (pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname).toLowerCase()
+  return PAGE_TITLES[path] ?? 'App'
+}
+
 function getFocusable(root: HTMLElement): HTMLElement[] {
   const nodes = root.querySelectorAll<HTMLElement>(
     'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
@@ -55,7 +62,7 @@ export default function AppLayout() {
   }
 
   useEffect(() => {
-    const page = PAGE_TITLES[location.pathname] ?? 'App'
+    const page = pageTitle(location.pathname)
     document.title = `${page} · TruckOps`
     mainRef.current?.scrollTo({ top: 0, left: 0, behavior: 'auto' })
   }, [location.pathname])
