@@ -143,7 +143,7 @@ export default function Trips() {
   )
   // ?sort=eta_asc|margin_pct_desc|balance_desc picks the order; unknown values keep latest departure.
   const [sort, setSort] = useState<TripSort>(() => parseSortParam(searchParams.get('sort')))
-  // ?trip=<trip id> narrows the list to that one trip (Finances and Dashboard link here).
+  // ?trip=<trip id> narrows the list to that one trip (Finances, Dashboard and Drivers link here).
   // Unknown ids are ignored so a stale link still opens the full list.
   const [tripFilter, setTripFilter] = useState<string | null>(() => {
     const id = searchParams.get('trip')

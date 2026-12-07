@@ -59,11 +59,11 @@ function CurrentTrip({ trip, driverName }: { trip: Trip; driverName: string }) {
   return (
     <dd className="text-right">
       <Link
-        to={`/app/trips?q=${encodeURIComponent(driverName)}`}
+        to={`/app/trips?trip=${encodeURIComponent(trip.id)}`}
         className="font-medium text-sky-700 hover:text-sky-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1 rounded"
       >
         {trip.origin} → {trip.destination}
-        <span className="sr-only"> — see {driverName}'s trips in Trips</span>
+        <span className="sr-only"> — open {driverName}'s current trip in Trips</span>
       </Link>
       <span className={`block text-xs ${late ? 'text-red-700 font-medium' : 'text-slate-500'}`}>
         ETA {formatDateIn(trip.etaDate)}
