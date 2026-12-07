@@ -77,6 +77,12 @@ const SORT_OPTIONS: { id: TruckSort; label: string }[] = [
   { id: 'odometer_desc', label: 'Highest odometer' },
 ]
 
+/** Read a sort order from ?sort= so links can open, e.g., docs expiring first. */
+function parseSortParam(value: string | null): TruckSort {
+  const match = SORT_OPTIONS.find((o) => o.id === value)
+  return match ? match.id : 'plate_asc'
+}
+
 function compareTrucks(a: Truck, b: Truck, sort: TruckSort) {
   switch (sort) {
     case 'docs_asc':
@@ -146,7 +152,8 @@ export default function Trucks() {
   const [docsOnly, setDocsOnly] = useState(
     () => searchParams.get('docs') === '1' && trucks.some((t) => hasDocsAlert(t)),
   )
-  const [sort, setSort] = useState<TruckSort>('plate_asc')
+  // ?sort=docs_asc|capacity_desc|service_desc|odometer_desc picks the order; unknown values keep plate A–Z.
+  const [sort, setSort] = useState<TruckSort>(() => parseSortParam(searchParams.get('sort')))
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()

@@ -36,6 +36,12 @@ const SORT_OPTIONS: { id: DriverSort; label: string }[] = [
   { id: 'licence_asc', label: 'Licence expiring soonest' },
 ]
 
+/** Read a sort order from ?sort= so links can open, e.g., licences expiring soonest first. */
+function parseSortParam(value: string | null): DriverSort {
+  const match = SORT_OPTIONS.find((o) => o.id === value)
+  return match ? match.id : 'name_asc'
+}
+
 function compareDrivers(a: Driver, b: Driver, sort: DriverSort) {
   switch (sort) {
     // Equal values fall back to name order so ties list the same way every time.
@@ -144,7 +150,8 @@ export default function Drivers() {
   const [unassignedOnly, setUnassignedOnly] = useState(
     () => searchParams.get('unassigned') === '1' && drivers.some((d) => !d.assignedTruckId),
   )
-  const [sort, setSort] = useState<DriverSort>('name_asc')
+  // ?sort=experience_desc|licence_asc picks the order; unknown values keep name A–Z.
+  const [sort, setSort] = useState<DriverSort>(() => parseSortParam(searchParams.get('sort')))
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
