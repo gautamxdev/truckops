@@ -1,14 +1,19 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Download, Search, Wrench } from 'lucide-react'
 import StatusBadge from '../components/StatusBadge'
-import { trucks } from '../data/mock'
-import type { Truck, TruckStatus } from '../types'
+import { drivers, trucks } from '../data/mock'
+import type { Driver, Truck, TruckStatus } from '../types'
 
 import { downloadCsv, toCsv } from '../utils/csv'
 import { dueInLabel, formatDateIn, isDueSoon, isExpired, todayIso } from '../utils/dates'
 import { plateMatches } from '../utils/plates'
 import { SERVICE_INTERVAL_KM, kmSinceService, kmUntilService, needsService } from '../utils/service'
+
+/** The driver rostered on a truck, if any (Drivers holds the assignment). */
+function assignedDriverFor(truckId: string): Driver | undefined {
+  return drivers.find((d) => d.assignedTruckId === truckId)
+}
 
 function needsAttention(t: {
   fitnessExpiry: string
@@ -152,7 +157,8 @@ export default function Trucks() {
       if (!q) return true
       return (
         plateMatches(t.plate, q) ||
-        t.model.toLowerCase().includes(q)
+        t.model.toLowerCase().includes(q) ||
+        (assignedDriverFor(t.id)?.name.toLowerCase().includes(q) ?? false)
       )
     })
     return matches.sort((a, b) => compareTrucks(a, b, sort))
@@ -172,6 +178,7 @@ export default function Trucks() {
       'Model',
       'Capacity (T)',
       'Status',
+      'Assigned driver',
       'Fitness expiry',
       'Insurance expiry',
       'Odometer (km)',
@@ -183,6 +190,7 @@ export default function Trucks() {
       t.model,
       t.capacityTons,
       STATUS_LABEL[t.status],
+      assignedDriverFor(t.id)?.name ?? '',
       t.fitnessExpiry,
       t.insuranceExpiry,
       t.odometerKm,
@@ -242,14 +250,14 @@ export default function Trucks() {
             aria-hidden="true"
           />
           <label htmlFor="truck-search" className="sr-only">
-            Search trucks by plate or model
+            Search trucks by plate, model or driver
           </label>
           <input
             id="truck-search"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search plate or model"
+            placeholder="Search plate, model, driver"
             className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/40"
           />
         </div>
@@ -333,6 +341,7 @@ export default function Trucks() {
                 <th scope="col" className="px-5 py-3 font-medium">Model</th>
                 <th scope="col" className="px-5 py-3 font-medium">Capacity</th>
                 <th scope="col" className="px-5 py-3 font-medium">Status</th>
+                <th scope="col" className="px-5 py-3 font-medium">Driver</th>
                 <th scope="col" className="px-5 py-3 font-medium">Fitness</th>
                 <th scope="col" className="px-5 py-3 font-medium">Insurance</th>
                 <th scope="col" className="px-5 py-3 font-medium">Odometer</th>
@@ -345,7 +354,7 @@ export default function Trucks() {
               {filtered.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="px-5 py-10 text-center text-sm text-slate-500"
                   >
                     <p>No trucks match this search, status, attention, or docs filter.</p>
@@ -363,6 +372,7 @@ export default function Trucks() {
                   const since = kmSinceService(t)
                   const until = kmUntilService(t)
                   const due = needsService(t)
+                  const driver = assignedDriverFor(t.id)
                   const serviceTone = due
                     ? 'text-red-700 font-medium'
                     : since >= SERVICE_INTERVAL_KM * 0.8
@@ -384,6 +394,19 @@ export default function Trucks() {
                       <td className="px-5 py-3.5 text-slate-600">{t.capacityTons} T</td>
                       <td className="px-5 py-3.5">
                         <StatusBadge status={t.status} />
+                      </td>
+                      <td className="px-5 py-3.5 whitespace-nowrap">
+                        {driver ? (
+                          <Link
+                            to={`/app/drivers?q=${encodeURIComponent(driver.name)}`}
+                            className="font-medium text-sky-700 hover:text-sky-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1 rounded"
+                          >
+                            {driver.name}
+                            <span className="sr-only"> — open in Drivers</span>
+                          </Link>
+                        ) : (
+                          <span className="text-slate-400">Unassigned</span>
+                        )}
                       </td>
                       <td className="px-5 py-3.5">
                         <DocDate value={t.fitnessExpiry} label="fitness" />
