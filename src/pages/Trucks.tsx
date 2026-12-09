@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Download, Search, Wrench } from 'lucide-react'
 import StatusBadge from '../components/StatusBadge'
-import { drivers, trucks } from '../data/mock'
+import { drivers, trips, trucks } from '../data/mock'
 import type { Driver, Truck, TruckStatus } from '../types'
 
 import { downloadCsv, toCsv } from '../utils/csv'
@@ -14,6 +14,12 @@ import { SERVICE_INTERVAL_KM, kmSinceService, kmUntilService, needsService } fro
 function assignedDriverFor(truckId: string): Driver | undefined {
   return drivers.find((d) => d.assignedTruckId === truckId)
 }
+
+/** Trips logged per truck, so each row can open that truck's trips in Trips. */
+const TRIP_COUNT_BY_TRUCK = trips.reduce<Record<string, number>>((acc, trip) => {
+  acc[trip.truckId] = (acc[trip.truckId] ?? 0) + 1
+  return acc
+}, {})
 
 function needsAttention(t: {
   fitnessExpiry: string
@@ -380,6 +386,7 @@ export default function Trucks() {
                   const until = kmUntilService(t)
                   const due = needsService(t)
                   const driver = assignedDriverFor(t.id)
+                  const tripCount = TRIP_COUNT_BY_TRUCK[t.id] ?? 0
                   const serviceTone = due
                     ? 'text-red-700 font-medium'
                     : since >= SERVICE_INTERVAL_KM * 0.8
@@ -396,6 +403,15 @@ export default function Trucks() {
                     >
                       <td className="px-5 py-3.5 font-semibold text-slate-900 whitespace-nowrap">
                         {t.plate}
+                        {tripCount > 0 ? (
+                          <Link
+                            to={`/app/trips?q=${encodeURIComponent(t.plate)}`}
+                            className="block w-fit rounded text-xs font-medium text-sky-700 hover:text-sky-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
+                          >
+                            {tripCount} trip{tripCount === 1 ? '' : 's'}
+                            <span className="sr-only"> for {t.plate} — open in Trips</span>
+                          </Link>
+                        ) : null}
                       </td>
                       <td className="px-5 py-3.5 text-slate-700">{t.model}</td>
                       <td className="px-5 py-3.5 text-slate-600">{t.capacityTons} T</td>
