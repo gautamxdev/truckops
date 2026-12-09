@@ -474,7 +474,31 @@ export default function Trips() {
                       ) : null}
                     </div>
                     <p className="text-sm text-slate-500 mt-1">
-                      {trip.cargo} · {trip.distanceKm.toLocaleString('en-IN')} km · {truck?.plate} · {driver?.name}
+                      {trip.cargo} · {trip.distanceKm.toLocaleString('en-IN')} km
+                      {truck ? (
+                        <>
+                          {' · '}
+                          <Link
+                            to={`/app/trucks?q=${encodeURIComponent(truck.plate)}`}
+                            className="rounded text-slate-600 hover:text-sky-800 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
+                          >
+                            {truck.plate}
+                            <span className="sr-only"> — open in Trucks</span>
+                          </Link>
+                        </>
+                      ) : null}
+                      {driver ? (
+                        <>
+                          {' · '}
+                          <Link
+                            to={`/app/drivers?q=${encodeURIComponent(driver.name)}`}
+                            className="rounded text-slate-600 hover:text-sky-800 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
+                          >
+                            {driver.name}
+                            <span className="sr-only"> — open in Drivers</span>
+                          </Link>
+                        </>
+                      ) : null}
                       {(callHref || waHref) && driver ? (
                         <span className="ml-2 inline-flex items-center gap-2">
                           {callHref ? (
