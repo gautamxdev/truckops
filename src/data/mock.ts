@@ -283,12 +283,15 @@ export const financeSummary: FinanceSummary = {
   netInr: 176550,
 }
 
+// Built once: formatInr runs for every amount on every render of the money-heavy pages.
+const INR = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+})
+
 export function formatInr(n: number): string {
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0,
-  }).format(n)
+  return INR.format(n)
 }
 
 export function truckById(id: string): Truck | undefined {

@@ -1,11 +1,27 @@
+// Intl formatters are costly to build and these run for every row on every render,
+// so each one is created once and reused.
+const IST_ISO_DATE = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Kolkata',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+const IN_DISPLAY_DATE = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+})
+
+const IST_MONTH = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  month: 'short',
+  year: 'numeric',
+})
+
 /** Calendar "today" in India — avoids UTC midnight skew for IST fleets. */
 export function todayIso(now = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Kolkata',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now)
+  return IST_ISO_DATE.format(now)
 }
 
 export function isExpired(isoDate: string, today = todayIso()): boolean {
@@ -40,11 +56,7 @@ export function isDueSoon(
 export function formatDateIn(isoDate: string): string {
   const d = new Date(`${isoDate}T00:00:00`)
   if (Number.isNaN(d.getTime())) return isoDate
-  return new Intl.DateTimeFormat('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(d)
+  return IN_DISPLAY_DATE.format(d)
 }
 
 /** Whole calendar days past an ISO date (0 if still on/before today). */
@@ -62,9 +74,5 @@ export function overdueByLabel(isoDate: string, today = todayIso()): string {
 
 /** Current month label in India, e.g. "Oct 2026" — for the app header. */
 export function currentMonthLabel(now = new Date()): string {
-  return new Intl.DateTimeFormat('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    month: 'short',
-    year: 'numeric',
-  }).format(now)
+  return IST_MONTH.format(now)
 }
