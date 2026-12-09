@@ -91,6 +91,12 @@ function scopeFromParam(value: string | null): ExpenseScope {
   return match ? match.id : 'all'
 }
 
+/** Read ?sort=amount so links can open the biggest line items first; anything else is newest first. */
+function sortFromParam(value: string | null): ExpenseSort {
+  const match = SORT_OPTIONS.find((o) => o.id === value)
+  return match ? match.id : 'newest'
+}
+
 export default function Finances() {
   const [searchParams] = useSearchParams()
   const [categoryFilter, setCategoryFilter] = useState<'all' | ExpenseCategory>(() =>
@@ -106,7 +112,7 @@ export default function Finances() {
     return id && tripById(id) ? id : null
   })
   const filterTrip = tripFilter ? tripById(tripFilter) : undefined
-  const [sortBy, setSortBy] = useState<ExpenseSort>('newest')
+  const [sortBy, setSortBy] = useState<ExpenseSort>(() => sortFromParam(searchParams.get('sort')))
   // ?large=1 opens with the large-amount chip on; ignored when no line item is large, since the
   // chip is hidden then and the filter could not be switched off.
   const [largeOnly, setLargeOnly] = useState(
