@@ -200,11 +200,16 @@ export default function Trips() {
       'Toll (INR)',
       'Advance (INR)',
       'Balance due (INR)',
+      'Freight per km (INR)',
+      'Diesel per km (INR)',
       'Est. margin (INR)',
       'Margin %',
     ]
     const rows = filtered.map((t) => {
       const pct = marginPct(t)
+      // Same per-km rates as the cards, so lanes can be compared in the sheet too.
+      const fpk = freightPerKm(t)
+      const dpk = dieselPerKm(t)
       return [
         t.id,
         t.origin,
@@ -222,6 +227,8 @@ export default function Trips() {
         t.tollInr,
         t.advanceInr,
         balanceDue(t),
+        fpk ?? '',
+        dpk ?? '',
         margin(t),
         pct ?? '',
       ]
