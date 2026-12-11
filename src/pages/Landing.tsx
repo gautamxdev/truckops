@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Truck,
@@ -40,7 +41,16 @@ const stats = [
   { label: 'From 5 trucks to 50+', value: 'Scale ready' },
 ]
 
+/** Same title as index.html, restored when leaving the app via a client-side link. */
+const LANDING_TITLE = 'TruckOps — Fleet ops for Indian trucking'
+
 export default function Landing() {
+  // AppLayout sets "<Page> · TruckOps"; without this, going back to the marketing
+  // site (link or forward navigation) keeps the last app page's title in the tab.
+  useEffect(() => {
+    document.title = LANDING_TITLE
+  }, [])
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <header className="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur sticky top-0 z-40">
