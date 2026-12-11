@@ -346,7 +346,14 @@ export default function Trucks() {
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* The table is wider than the card on most screens. Making the scroller focusable lets
+            keyboard users scroll sideways to the fitness, insurance and service columns. */}
+        <div
+          className="overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500"
+          role="region"
+          aria-label="Trucks table, scroll sideways for more columns"
+          tabIndex={0}
+        >
           <table className="min-w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
               <tr>
