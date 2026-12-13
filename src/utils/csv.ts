@@ -1,9 +1,16 @@
 /**
  * Spreadsheet apps run text cells that start with =, +, -, @, tab or CR as formulas.
  * Prefix those with an apostrophe so a typed description like "=HYPERLINK(...)" stays text.
- * Numbers are left alone so negative amounts still sum.
+ * Numbers are left alone so negative amounts still sum, and so are +91 phone numbers.
  */
+/**
+ * A phone number written with the country code, e.g. "+91 98220 11455" or "+91-98220-11455".
+ * It starts with + but cannot be a formula: after the + there are only digits and separators.
+ */
+const INTL_PHONE_NUMBER = /^\+\(?\d[\d\s().-]*$/
+
 export function neutraliseFormula(text: string): string {
+  if (INTL_PHONE_NUMBER.test(text)) return text
   return /^[=+\-@\t\r]/.test(text) ? `'${text}` : text
 }
 
