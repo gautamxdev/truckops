@@ -348,8 +348,11 @@ export default function Trucks() {
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         {/* The table is wider than the card on most screens. Making the scroller focusable lets
             keyboard users scroll sideways to the fitness, insurance and service columns. */}
+        {/* relative: the sr-only texts in the cells are position:absolute. Without a positioned
+            scroller they are placed against the page, escape this scroll area and the card's
+            overflow-hidden, and stretch the whole page sideways on phones and laptops. */}
         <div
-          className="overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500"
+          className="relative overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500"
           role="region"
           aria-label="Trucks table, scroll sideways for more columns"
           tabIndex={0}
