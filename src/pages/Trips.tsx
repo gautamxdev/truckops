@@ -577,10 +577,13 @@ export default function Trips() {
                     <dd className="font-medium">{formatInr(trip.advanceInr)}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-slate-500">Balance due</dt>
+                    <dt className="text-xs text-slate-500">
+                      {trip.status === 'settled' ? 'Balance' : 'Balance due'}
+                    </dt>
                     <dd
                       className={`font-semibold ${
-                        due > 0 ? 'text-amber-800' : due < 0 ? 'text-red-600' : 'text-slate-700'
+                        // Settled trips are already paid, so their balance is not flagged as owed.
+                        owes ? 'text-amber-800' : due < 0 ? 'text-red-600' : 'text-slate-700'
                       }`}
                     >
                       {formatInr(due)}
