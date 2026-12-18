@@ -76,6 +76,11 @@ function balanceDue(trip: Trip) {
   return trip.freightInr - trip.advanceInr
 }
 
+/** Balance still to collect on a trip: freight minus advance, or 0 once it is settled. */
+function outstandingBalance(trip: Trip) {
+  return trip.status === 'settled' ? 0 : balanceDue(trip)
+}
+
 /** Unsettled trips that still owe freight after the driver advance. */
 function hasBalanceDue(trip: Trip) {
   return trip.status !== 'settled' && balanceDue(trip) > 0
@@ -115,7 +120,9 @@ function compareTrips(a: Trip, b: Trip, sort: TripSort) {
         numberDesc(marginPct(a) ?? -Infinity, marginPct(b) ?? -Infinity) || byDepartureDesc(a, b)
       )
     case 'balance_desc':
-      return balanceDue(b) - balanceDue(a) || byDepartureDesc(a, b)
+      // Settled trips are already paid, so they rank as nothing to collect, like the
+      // Collect badge and the to-collect total, instead of by freight minus advance.
+      return outstandingBalance(b) - outstandingBalance(a) || byDepartureDesc(a, b)
     case 'departure_desc':
     default:
       return byDepartureDesc(a, b)
