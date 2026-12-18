@@ -233,7 +233,8 @@ export default function Trips() {
         t.dieselInr,
         t.tollInr,
         t.advanceInr,
-        balanceDue(t),
+        // Settled trips are already paid; export 0 so the column sums to what is still to collect.
+        t.status === 'settled' ? 0 : balanceDue(t),
         fpk ?? '',
         dpk ?? '',
         margin(t),
