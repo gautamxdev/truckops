@@ -84,6 +84,8 @@ export default function AppLayout() {
 
     const panel = drawerPanelRef.current
     const previouslyFocused = document.activeElement as HTMLElement | null
+    // Captured now so the cleanup focuses the same button even if the ref changes later.
+    const menuButton = menuButtonRef.current
 
     const focusTimer = window.setTimeout(() => {
       closeButtonRef.current?.focus()
@@ -129,7 +131,7 @@ export default function AppLayout() {
       if (previouslyFocused && document.contains(previouslyFocused)) {
         previouslyFocused.focus()
       } else {
-        menuButtonRef.current?.focus()
+        menuButton?.focus()
       }
     }
   }, [mobileNavOpen])
