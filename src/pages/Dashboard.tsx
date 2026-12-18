@@ -257,7 +257,28 @@ export default function Dashboard() {
                       ) : null}
                     </div>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      {truck?.plate} · {driver?.name} · {trip.cargo}
+                      {/* Plate and driver open that truck / driver, like the Trips cards. */}
+                      {truck ? (
+                        <Link
+                          to={`/app/trucks?q=${encodeURIComponent(truck.plate)}`}
+                          className="rounded hover:text-sky-800 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
+                        >
+                          {truck.plate}
+                          <span className="sr-only"> — open in Trucks</span>
+                        </Link>
+                      ) : null}
+                      {truck && driver ? ' · ' : null}
+                      {driver ? (
+                        <Link
+                          to={`/app/drivers?q=${encodeURIComponent(driver.name)}`}
+                          className="rounded hover:text-sky-800 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
+                        >
+                          {driver.name}
+                          <span className="sr-only"> — open in Drivers</span>
+                        </Link>
+                      ) : null}
+                      {(truck || driver) ? ' · ' : null}
+                      {trip.cargo}
                     </p>
                     <p
                       className={`text-xs mt-0.5 ${
