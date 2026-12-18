@@ -162,6 +162,8 @@ export default function Dashboard() {
           value={String(activeTrips.length)}
           hint="Planned + in transit"
           icon={MapPinned}
+          to="/app/trips?sort=eta_asc"
+          linkLabel={`Active trips: ${activeTrips.length} planned or in transit. View trips, soonest ETA first`}
         />
         <StatCard
           label="Month net"
