@@ -5,7 +5,7 @@ import StatusBadge from '../components/StatusBadge'
 import { drivers, trips, trucks } from '../data/mock'
 import type { Driver, Truck, TruckStatus } from '../types'
 
-import { downloadCsv, toCsv } from '../utils/csv'
+import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
 import { dueInLabel, formatDateIn, isDueSoon, isExpired, todayIso } from '../utils/dates'
 import { plateMatches } from '../utils/plates'
 import { SERVICE_INTERVAL_KM, kmSinceService, kmUntilService, needsService } from '../utils/service'
@@ -214,7 +214,17 @@ export default function Trucks() {
       kmSinceService(t),
       kmUntilService(t),
     ])
-    downloadCsv(`truckops-trucks-${todayIso()}.csv`, toCsv([header, ...rows]))
+    const filename = csvExportName(
+      'truckops-trucks',
+      [
+        statusFilter !== 'all' && statusFilter.replace('_', '-'),
+        alertsOnly && 'needs-attention',
+        docsOnly && 'docs-alert',
+      ],
+      query,
+      todayIso(),
+    )
+    downloadCsv(filename, toCsv([header, ...rows]))
   }
 
   const serviceDueCount = useMemo(

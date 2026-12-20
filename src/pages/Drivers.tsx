@@ -5,7 +5,7 @@ import StatusBadge from '../components/StatusBadge'
 import { drivers, trips, truckById } from '../data/mock'
 import type { Driver, DriverStatus, Trip } from '../types'
 
-import { downloadCsv, toCsv } from '../utils/csv'
+import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
 import { dueInLabel, formatDateIn, isDueSoon, isExpired, overdueByLabel, todayIso } from '../utils/dates'
 import { normalizePlate, plateMatches } from '../utils/plates'
 import { phoneDigits, telHref, whatsappHref } from '../utils/phone'
@@ -214,7 +214,17 @@ export default function Drivers() {
         trip?.etaDate ?? '',
       ]
     })
-    downloadCsv(`truckops-drivers-${todayIso()}.csv`, toCsv([header, ...rows]))
+    const filename = csvExportName(
+      'truckops-drivers',
+      [
+        statusFilter !== 'all' && statusFilter.replace('_', '-'),
+        licenceAlertsOnly && 'licence-alerts',
+        unassignedOnly && 'unassigned',
+      ],
+      query,
+      todayIso(),
+    )
+    downloadCsv(filename, toCsv([header, ...rows]))
   }
 
   const expiredCount = useMemo(

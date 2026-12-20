@@ -27,6 +27,41 @@ export function toCsv(rows: (string | number)[][]): string {
 /** How long a CSV blob URL stays valid after the download link is clicked. */
 export const CSV_URL_REVOKE_DELAY_MS = 30_000
 
+/** Longest search text kept in a CSV file name. */
+const CSV_SEARCH_SLUG_MAX = 40
+
+/**
+ * Turn a search into a file-name piece: lower case, letters (any script) and digits kept,
+ * anything else collapsed to single dashes. Empty when the search has no letters or digits.
+ */
+export function csvSearchSlug(query: string): string {
+  return query
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, CSV_SEARCH_SLUG_MAX)
+    .replace(/-+$/, '')
+}
+
+/**
+ * Name a CSV export after the view it contains, e.g. "truckops-trips-settled-matching-pune-2026-12-20.csv".
+ * Every export used the same dated name, so a filtered or searched download looked like the full
+ * list in the downloads folder. `parts` are the active filters, in the order shown on the page.
+ */
+export function csvExportName(
+  base: string,
+  parts: (string | false | null | undefined)[],
+  search: string,
+  today: string,
+): string {
+  const pieces = [base, ...parts.filter((p): p is string => Boolean(p))]
+  const slug = csvSearchSlug(search)
+  if (slug) pieces.push(`matching-${slug}`)
+  pieces.push(today)
+  return `${pieces.join('-')}.csv`
+}
+
 /** Trigger a browser download of CSV text, with a BOM so Excel reads ₹ and → correctly. */
 export function downloadCsv(filename: string, csv: string): void {
   const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' })

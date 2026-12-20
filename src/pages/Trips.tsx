@@ -5,7 +5,7 @@ import StatusBadge from '../components/StatusBadge'
 import { driverById, expenses, formatInr, tripById, trips, truckById } from '../data/mock'
 import type { Trip, TripStatus } from '../types'
 
-import { downloadCsv, toCsv } from '../utils/csv'
+import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
 import { formatDateIn, overdueByLabel, todayIso } from '../utils/dates'
 import { telHref, whatsappHref } from '../utils/phone'
 import { plateMatches } from '../utils/plates'
@@ -251,7 +251,19 @@ export default function Trips() {
         pct ?? '',
       ]
     })
-    downloadCsv(`truckops-trips-${todayIso()}.csv`, toCsv([header, ...rows]))
+    const filename = csvExportName(
+      'truckops-trips',
+      [
+        statusFilter !== 'all' && statusFilter.replace('_', '-'),
+        overdueOnly && 'overdue-eta',
+        thinMarginOnly && 'thin-margin',
+        balanceDueOnly && 'balance-due',
+        filterTrip && `trip-${filterTrip.id}`,
+      ],
+      query,
+      todayIso(),
+    )
+    downloadCsv(filename, toCsv([header, ...rows]))
   }
 
   // Money on the trips currently shown, so a filtered view reads as a mini P&L.

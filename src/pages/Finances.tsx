@@ -13,7 +13,7 @@ import {
 } from '../data/mock'
 import type { Expense } from '../types'
 import { formatDateIn, todayIso } from '../utils/dates'
-import { downloadCsv, toCsv } from '../utils/csv'
+import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
 import { plateMatches } from '../utils/plates'
 
 type ExpenseCategory = Expense['category']
@@ -216,7 +216,18 @@ export default function Finances() {
         e.amountInr,
       ]
     })
-    downloadCsv(`truckops-expenses-${todayIso()}.csv`, toCsv([header, ...rows]))
+    const filename = csvExportName(
+      'truckops-expenses',
+      [
+        categoryFilter !== 'all' && categoryFilter,
+        scopeFilter !== 'all' && (scopeFilter === 'trip' ? 'trip-linked' : 'fleet-ops'),
+        largeOnly && 'large',
+        filterTrip && `trip-${filterTrip.id}`,
+      ],
+      query,
+      todayIso(),
+    )
+    downloadCsv(filename, toCsv([header, ...rows]))
   }
 
   const largeCount = useMemo(
