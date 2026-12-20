@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Download, Fuel, Receipt, Search, Wrench, Wallet, X } from 'lucide-react'
 import StatCard from '../components/StatCard'
@@ -112,6 +112,7 @@ export default function Finances() {
     return id && tripById(id) ? id : null
   })
   const filterTrip = tripFilter ? tripById(tripFilter) : undefined
+  const searchRef = useRef<HTMLInputElement>(null)
   const [sortBy, setSortBy] = useState<ExpenseSort>(() => sortFromParam(searchParams.get('sort')))
   // ?large=1 opens with the large-amount chip on; ignored when no line item is large, since the
   // chip is hidden then and the filter could not be switched off.
@@ -187,6 +188,15 @@ export default function Finances() {
     setCategoryFilter('all')
     setScopeFilter('all')
     setLargeOnly(false)
+    // Clearing brings the list back, which removes this button and would drop keyboard
+    // focus on <body>. Move it to the search box instead.
+    searchRef.current?.focus()
+  }
+
+  const clearTripFilter = () => {
+    setTripFilter(null)
+    // The trip chip removes itself, so keep focus on the page by moving it to the search box.
+    searchRef.current?.focus()
   }
 
   const exportCsv = () => {
@@ -329,6 +339,7 @@ export default function Finances() {
                   Search expenses by description, category, trip lane, truck plate, or driver
                 </label>
                 <input
+                  ref={searchRef}
                   id="expense-search"
                   type="search"
                   value={query}
@@ -420,7 +431,7 @@ export default function Finances() {
               {filterTrip ? (
                 <button
                   type="button"
-                  onClick={() => setTripFilter(null)}
+                  onClick={clearTripFilter}
                   aria-label={`Remove trip filter: ${filterTrip.origin} to ${filterTrip.destination}`}
                   className="inline-flex items-center gap-1 rounded-full bg-sky-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-sky-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
                 >

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Download, Search, Wrench } from 'lucide-react'
 import StatusBadge from '../components/StatusBadge'
@@ -160,6 +160,7 @@ export default function Trucks() {
   )
   // ?sort=docs_asc|capacity_desc|service_desc|odometer_desc picks the order; unknown values keep plate A–Z.
   const [sort, setSort] = useState<TruckSort>(() => parseSortParam(searchParams.get('sort')))
+  const searchRef = useRef<HTMLInputElement>(null)
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -182,6 +183,9 @@ export default function Trucks() {
     setStatusFilter('all')
     setAlertsOnly(false)
     setDocsOnly(false)
+    // Clearing brings the table back, which removes this button and would drop keyboard
+    // focus on <body>. Move it to the search box instead.
+    searchRef.current?.focus()
   }
 
   /** Export the trucks currently shown for the workshop / RTO desk. */
@@ -266,6 +270,7 @@ export default function Trucks() {
             Search trucks by plate, model or driver
           </label>
           <input
+            ref={searchRef}
             id="truck-search"
             type="search"
             value={query}

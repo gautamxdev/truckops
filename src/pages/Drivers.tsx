@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Download, MessageCircle, Search } from 'lucide-react'
 import StatusBadge from '../components/StatusBadge'
@@ -152,6 +152,7 @@ export default function Drivers() {
   )
   // ?sort=experience_desc|licence_asc picks the order; unknown values keep name A–Z.
   const [sort, setSort] = useState<DriverSort>(() => parseSortParam(searchParams.get('sort')))
+  const searchRef = useRef<HTMLInputElement>(null)
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -178,6 +179,9 @@ export default function Drivers() {
     setStatusFilter('all')
     setLicenceAlertsOnly(false)
     setUnassignedOnly(false)
+    // Clearing brings the list back, which removes this button and would drop keyboard
+    // focus on <body>. Move it to the search box instead.
+    searchRef.current?.focus()
   }
 
   /** Export the drivers currently shown for the roster / compliance desk. */
@@ -272,6 +276,7 @@ export default function Drivers() {
             Search drivers by name, phone, base, licence, or truck plate
           </label>
           <input
+            ref={searchRef}
             id="driver-search"
             type="search"
             value={query}

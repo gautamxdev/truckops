@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, Download, MessageCircle, Phone, Search, X } from 'lucide-react'
 import StatusBadge from '../components/StatusBadge'
@@ -157,6 +157,7 @@ export default function Trips() {
     return id && tripById(id) ? id : null
   })
   const filterTrip = tripFilter ? tripById(tripFilter) : undefined
+  const searchRef = useRef<HTMLInputElement>(null)
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -187,6 +188,15 @@ export default function Trips() {
     setOverdueOnly(false)
     setThinMarginOnly(false)
     setBalanceDueOnly(false)
+    // Clearing brings the list back, which removes this button and would drop keyboard
+    // focus on <body>. Move it to the search box instead.
+    searchRef.current?.focus()
+  }
+
+  const clearTripFilter = () => {
+    setTripFilter(null)
+    // The trip chip removes itself, so keep focus on the page by moving it to the search box.
+    searchRef.current?.focus()
   }
 
   /** Export the trips currently shown as a P&L sheet for the accountant or broker. */
@@ -316,6 +326,7 @@ export default function Trips() {
             Search trips by lane, cargo, plate, or driver
           </label>
           <input
+            ref={searchRef}
             id="trip-search"
             type="search"
             value={query}
@@ -409,7 +420,7 @@ export default function Trips() {
           {filterTrip ? (
             <button
               type="button"
-              onClick={() => setTripFilter(null)}
+              onClick={clearTripFilter}
               aria-label={`Remove trip filter: ${filterTrip.origin} to ${filterTrip.destination}`}
               className="inline-flex items-center gap-1 rounded-full bg-sky-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-sky-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
             >
