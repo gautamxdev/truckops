@@ -9,6 +9,7 @@ import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
 import { formatDateIn, overdueByLabel, todayIso } from '../utils/dates'
 import { telHref, whatsappHref } from '../utils/phone'
 import { plateMatches } from '../utils/plates'
+import { searchWords } from '../utils/search'
 
 const STATUS_LABEL: Record<TripStatus, string> = {
   planned: 'Planned',
@@ -160,22 +161,24 @@ export default function Trips() {
   const searchRef = useRef<HTMLInputElement>(null)
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const words = searchWords(query)
     const matches = trips.filter((t) => {
       if (tripFilter && t.id !== tripFilter) return false
       if (statusFilter !== 'all' && t.status !== statusFilter) return false
       if (overdueOnly && !isEtaOverdue(t)) return false
       if (thinMarginOnly && !isThinMargin(t)) return false
       if (balanceDueOnly && !hasBalanceDue(t)) return false
-      if (!q) return true
+      if (words.length === 0) return true
       const truck = truckById(t.truckId)
       const driver = driverById(t.driverId)
-      return (
-        t.origin.toLowerCase().includes(q) ||
-        t.destination.toLowerCase().includes(q) ||
-        t.cargo.toLowerCase().includes(q) ||
-        plateMatches(truck?.plate, q) ||
-        (driver?.name.toLowerCase().includes(q) ?? false)
+      // Every word must match some field, so words can come from different fields.
+      return words.every(
+        (w) =>
+          t.origin.toLowerCase().includes(w) ||
+          t.destination.toLowerCase().includes(w) ||
+          t.cargo.toLowerCase().includes(w) ||
+          plateMatches(truck?.plate, w) ||
+          (driver?.name.toLowerCase().includes(w) ?? false),
       )
     })
     return matches.sort((a, b) => compareTrips(a, b, sort))

@@ -9,6 +9,7 @@ import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
 import { dueInLabel, formatDateIn, isDueSoon, isExpired, overdueByLabel, todayIso } from '../utils/dates'
 import { normalizePlate, plateMatches } from '../utils/plates'
 import { phoneDigits, telHref, whatsappHref } from '../utils/phone'
+import { searchWords } from '../utils/search'
 
 const STATUS_LABEL: Record<DriverStatus, string> = {
   on_trip: 'On trip',
@@ -155,20 +156,22 @@ export default function Drivers() {
   const searchRef = useRef<HTMLInputElement>(null)
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const words = searchWords(query)
     const matches = drivers.filter((d) => {
       if (statusFilter !== 'all' && d.status !== statusFilter) return false
       if (licenceAlertsOnly && !hasLicenceAlert(d.licenceExpiry)) return false
       if (unassignedOnly && d.assignedTruckId) return false
-      if (!q) return true
+      if (words.length === 0) return true
       const plate = d.assignedTruckId ? truckById(d.assignedTruckId)?.plate : undefined
-      return (
-        plateMatches(plate, q) ||
-        d.name.toLowerCase().includes(q) ||
-        d.phone.toLowerCase().includes(q) ||
-        phoneMatches(d.phone, q) ||
-        d.homeBase.toLowerCase().includes(q) ||
-        licenceMatches(d.licenceNo, q)
+      // Every word must match some field, so "ramesh pune" finds Ramesh Patil from Pune.
+      return words.every(
+        (w) =>
+          plateMatches(plate, w) ||
+          d.name.toLowerCase().includes(w) ||
+          d.phone.toLowerCase().includes(w) ||
+          phoneMatches(d.phone, w) ||
+          d.homeBase.toLowerCase().includes(w) ||
+          licenceMatches(d.licenceNo, w),
       )
     })
     return matches.sort((a, b) => compareDrivers(a, b, sort))

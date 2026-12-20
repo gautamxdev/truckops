@@ -15,6 +15,7 @@ import type { Expense } from '../types'
 import { formatDateIn, todayIso } from '../utils/dates'
 import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
 import { plateMatches } from '../utils/plates'
+import { searchWords } from '../utils/search'
 
 type ExpenseCategory = Expense['category']
 
@@ -126,24 +127,26 @@ export default function Finances() {
 
   // Every filter except category, so each category chip can show how many items it would leave.
   const otherFiltersMatch = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const words = searchWords(query)
     return (e: Expense) => {
       if (tripFilter && e.tripId !== tripFilter) return false
       if (scopeFilter === 'trip' && !e.tripId) return false
       if (scopeFilter === 'fleet' && e.tripId) return false
       if (largeOnly && !isLargeExpense(e)) return false
-      if (!q) return true
+      if (words.length === 0) return true
       const trip = e.tripId ? tripById(e.tripId) : undefined
       const lane = trip ? `${trip.origin} ${trip.destination}`.toLowerCase() : ''
       const plate = trip ? truckById(trip.truckId)?.plate : undefined
       // Driver name too, so a driver's diesel and advances can be pulled up like on Trips.
       const driverName = trip ? (driverById(trip.driverId)?.name.toLowerCase() ?? '') : ''
-      return (
-        e.description.toLowerCase().includes(q) ||
-        categoryLabel[e.category].toLowerCase().includes(q) ||
-        lane.includes(q) ||
-        plateMatches(plate, q) ||
-        driverName.includes(q)
+      // Every word must match some field, so "diesel mundra" finds the Mundra trip's diesel.
+      return words.every(
+        (w) =>
+          e.description.toLowerCase().includes(w) ||
+          categoryLabel[e.category].toLowerCase().includes(w) ||
+          lane.includes(w) ||
+          plateMatches(plate, w) ||
+          driverName.includes(w),
       )
     }
   }, [tripFilter, scopeFilter, query, largeOnly])

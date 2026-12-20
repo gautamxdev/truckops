@@ -8,6 +8,7 @@ import type { Driver, Truck, TruckStatus } from '../types'
 import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
 import { dueInLabel, formatDateIn, isDueSoon, isExpired, todayIso } from '../utils/dates'
 import { plateMatches } from '../utils/plates'
+import { searchWords } from '../utils/search'
 import { SERVICE_INTERVAL_KM, kmSinceService, kmUntilService, needsService } from '../utils/service'
 
 /** The driver rostered on a truck, if any (Drivers holds the assignment). */
@@ -163,16 +164,18 @@ export default function Trucks() {
   const searchRef = useRef<HTMLInputElement>(null)
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const words = searchWords(query)
     const matches = trucks.filter((t) => {
       if (statusFilter !== 'all' && t.status !== statusFilter) return false
       if (alertsOnly && !needsAttention(t)) return false
       if (docsOnly && !hasDocsAlert(t)) return false
-      if (!q) return true
-      return (
-        plateMatches(t.plate, q) ||
-        t.model.toLowerCase().includes(q) ||
-        (assignedDriverFor(t.id)?.name.toLowerCase().includes(q) ?? false)
+      if (words.length === 0) return true
+      // Every word must match some field, so "signa ramesh" finds the Signa driven by Ramesh.
+      return words.every(
+        (w) =>
+          plateMatches(t.plate, w) ||
+          t.model.toLowerCase().includes(w) ||
+          (assignedDriverFor(t.id)?.name.toLowerCase().includes(w) ?? false),
       )
     })
     return matches.sort((a, b) => compareTrucks(a, b, sort))
