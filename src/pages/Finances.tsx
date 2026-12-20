@@ -254,16 +254,29 @@ export default function Finances() {
           hint={`Settled/delivered freight ${formatInr(settledFreight)}`}
           icon={Wallet}
         />
+        {/* Diesel and Toll each map to one expense category, so the cards open that category below. */}
         <StatCard
           label="Diesel"
           value={formatInr(financeSummary.dieselInr)}
           hint="Largest variable cost"
           icon={Fuel}
+          to="/app/finances?category=diesel"
+          linkLabel={
+            categoryFilter === 'diesel'
+              ? 'Diesel: ' + formatInr(financeSummary.dieselInr) + '. Showing only diesel expenses below'
+              : 'Diesel: ' + formatInr(financeSummary.dieselInr) + '. Show only diesel expenses'
+          }
         />
         <StatCard
           label="Toll / FASTag"
           value={formatInr(financeSummary.tollInr)}
           icon={Receipt}
+          to="/app/finances?category=toll"
+          linkLabel={
+            categoryFilter === 'toll'
+              ? 'Toll / FASTag: ' + formatInr(financeSummary.tollInr) + '. Showing only toll expenses below'
+              : 'Toll / FASTag: ' + formatInr(financeSummary.tollInr) + '. Show only toll expenses'
+          }
         />
         <StatCard
           label="Net"
