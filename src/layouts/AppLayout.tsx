@@ -65,6 +65,10 @@ export default function AppLayout() {
     const page = pageTitle(location.pathname)
     document.title = `${page} · TruckOps`
     mainRef.current?.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+    // The landing page scrolls the window. On phones and shorter laptops the app shell is
+    // taller than the viewport, so opening the app from a scrolled landing page kept that
+    // window offset and hid the app header above the screen. Start each app page at the top.
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
   }, [location.pathname])
 
   // Drawer is lg:hidden — if it stays open past the breakpoint, body scroll lock
