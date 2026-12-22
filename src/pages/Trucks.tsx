@@ -6,7 +6,7 @@ import { drivers, trips, trucks } from '../data/mock'
 import type { Driver, Truck, TruckStatus } from '../types'
 
 import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
-import { dueInLabel, formatDateIn, isDueSoon, isExpired, todayIso } from '../utils/dates'
+import { dueInLabel, expiredAgoLabel, formatDateIn, isDueSoon, isExpired, todayIso } from '../utils/dates'
 import { plateMatches } from '../utils/plates'
 import { normalizeParam } from '../utils/params'
 import { searchWords } from '../utils/search'
@@ -121,7 +121,8 @@ function DocDate({ value, label }: { value: string; label: string }) {
     : soon
       ? 'text-orange-700 font-medium'
       : 'text-slate-600'
-  const hint = expired ? 'expired' : soon ? `due ${dueInLabel(value)}` : null
+  // Say how long ago it lapsed, like overdue ETAs say how late they are.
+  const hint = expired ? expiredAgoLabel(value) : soon ? `due ${dueInLabel(value)}` : null
 
   return (
     <span className={`whitespace-nowrap ${tone}`}>

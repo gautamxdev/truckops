@@ -72,6 +72,13 @@ export function overdueByLabel(isoDate: string, today = todayIso()): string {
   return `${days}d late`
 }
 
+/** Short lateness label for expired documents, e.g. "expired 1d ago", "expired 45d ago". */
+export function expiredAgoLabel(isoDate: string, today = todayIso()): string {
+  const days = daysOverdue(isoDate, today)
+  if (days <= 0) return 'expired'
+  return `expired ${days}d ago`
+}
+
 /** Current month label in India, e.g. "Oct 2026" — for the app header. */
 export function currentMonthLabel(now = new Date()): string {
   return IST_MONTH.format(now)

@@ -6,7 +6,7 @@ import { drivers, trips, truckById } from '../data/mock'
 import type { Driver, DriverStatus, Trip } from '../types'
 
 import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
-import { dueInLabel, formatDateIn, isDueSoon, isExpired, overdueByLabel, todayIso } from '../utils/dates'
+import { dueInLabel, expiredAgoLabel, formatDateIn, isDueSoon, isExpired, overdueByLabel, todayIso } from '../utils/dates'
 import { normalizePlate, plateMatches } from '../utils/plates'
 import { phoneDigits, telHref, whatsappHref } from '../utils/phone'
 import { normalizeParam } from '../utils/params'
@@ -114,7 +114,8 @@ function LicenceDate({ value }: { value: string }) {
     : soon
       ? 'text-orange-700 font-medium'
       : 'text-slate-700'
-  const hint = expired ? 'expired' : soon ? `due ${dueInLabel(value)}` : null
+  // Say how long ago it lapsed, like overdue ETAs say how late they are.
+  const hint = expired ? expiredAgoLabel(value) : soon ? `due ${dueInLabel(value)}` : null
 
   return (
     <dd className={tone}>
