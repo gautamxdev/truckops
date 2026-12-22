@@ -8,6 +8,7 @@ import type { Driver, Truck, TruckStatus } from '../types'
 import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
 import { dueInLabel, formatDateIn, isDueSoon, isExpired, todayIso } from '../utils/dates'
 import { plateMatches } from '../utils/plates'
+import { normalizeParam } from '../utils/params'
 import { searchWords } from '../utils/search'
 import { SERVICE_INTERVAL_KM, kmSinceService, kmUntilService, needsService } from '../utils/service'
 
@@ -61,7 +62,8 @@ const STATUS_FILTERS: { id: 'all' | TruckStatus; label: string }[] = [
 ]
 
 function parseStatusParam(value: string | null): 'all' | TruckStatus {
-  return value && Object.hasOwn(STATUS_LABEL, value) ? (value as TruckStatus) : 'all'
+  const wanted = normalizeParam(value)
+  return wanted && Object.hasOwn(STATUS_LABEL, wanted) ? (wanted as TruckStatus) : 'all'
 }
 
 type TruckSort =
@@ -86,7 +88,8 @@ const SORT_OPTIONS: { id: TruckSort; label: string }[] = [
 
 /** Read a sort order from ?sort= so links can open, e.g., docs expiring first. */
 function parseSortParam(value: string | null): TruckSort {
-  const match = SORT_OPTIONS.find((o) => o.id === value)
+  const wanted = normalizeParam(value)
+  const match = SORT_OPTIONS.find((o) => o.id === wanted)
   return match ? match.id : 'plate_asc'
 }
 

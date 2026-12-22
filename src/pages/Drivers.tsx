@@ -9,6 +9,7 @@ import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
 import { dueInLabel, formatDateIn, isDueSoon, isExpired, overdueByLabel, todayIso } from '../utils/dates'
 import { normalizePlate, plateMatches } from '../utils/plates'
 import { phoneDigits, telHref, whatsappHref } from '../utils/phone'
+import { normalizeParam } from '../utils/params'
 import { searchWords } from '../utils/search'
 
 const STATUS_LABEL: Record<DriverStatus, string> = {
@@ -26,7 +27,8 @@ const STATUS_FILTERS: { id: 'all' | DriverStatus; label: string }[] = [
 
 /** Reads ?status= into a chip id, ignoring anything that is not a known driver status. */
 function parseStatusParam(value: string | null): 'all' | DriverStatus {
-  return value && Object.hasOwn(STATUS_LABEL, value) ? (value as DriverStatus) : 'all'
+  const wanted = normalizeParam(value)
+  return wanted && Object.hasOwn(STATUS_LABEL, wanted) ? (wanted as DriverStatus) : 'all'
 }
 
 type DriverSort = 'name_asc' | 'experience_desc' | 'licence_asc'
@@ -39,7 +41,8 @@ const SORT_OPTIONS: { id: DriverSort; label: string }[] = [
 
 /** Read a sort order from ?sort= so links can open, e.g., licences expiring soonest first. */
 function parseSortParam(value: string | null): DriverSort {
-  const match = SORT_OPTIONS.find((o) => o.id === value)
+  const wanted = normalizeParam(value)
+  const match = SORT_OPTIONS.find((o) => o.id === wanted)
   return match ? match.id : 'name_asc'
 }
 

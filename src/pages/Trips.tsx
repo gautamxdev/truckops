@@ -9,6 +9,7 @@ import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
 import { formatDateIn, overdueByLabel, todayIso } from '../utils/dates'
 import { telHref, whatsappHref } from '../utils/phone'
 import { plateMatches } from '../utils/plates'
+import { normalizeParam } from '../utils/params'
 import { searchWords } from '../utils/search'
 
 const STATUS_LABEL: Record<TripStatus, string> = {
@@ -27,7 +28,8 @@ const STATUS_FILTERS: { id: 'all' | TripStatus; label: string }[] = [
 ]
 
 function parseStatusParam(value: string | null): 'all' | TripStatus {
-  const match = STATUS_FILTERS.find((f) => f.id !== 'all' && f.id === value)
+  const wanted = normalizeParam(value)
+  const match = STATUS_FILTERS.find((f) => f.id !== 'all' && f.id === wanted)
   return match ? (match.id as TripStatus) : 'all'
 }
 
@@ -98,7 +100,8 @@ const SORT_OPTIONS: { id: TripSort; label: string }[] = [
 
 /** Read a sort order from ?sort= so links can open, e.g., most balance due first. */
 function parseSortParam(value: string | null): TripSort {
-  const match = SORT_OPTIONS.find((o) => o.id === value)
+  const wanted = normalizeParam(value)
+  const match = SORT_OPTIONS.find((o) => o.id === wanted)
   return match ? match.id : 'departure_desc'
 }
 
@@ -154,7 +157,7 @@ export default function Trips() {
   // ?trip=<trip id> narrows the list to that one trip (Finances, Dashboard and Drivers link here).
   // Unknown ids are ignored so a stale link still opens the full list.
   const [tripFilter, setTripFilter] = useState<string | null>(() => {
-    const id = searchParams.get('trip')
+    const id = normalizeParam(searchParams.get('trip'))
     return id && tripById(id) ? id : null
   })
   const filterTrip = tripFilter ? tripById(tripFilter) : undefined

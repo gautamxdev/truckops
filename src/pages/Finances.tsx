@@ -15,6 +15,7 @@ import type { Expense } from '../types'
 import { formatDateIn, todayIso } from '../utils/dates'
 import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
 import { plateMatches } from '../utils/plates'
+import { normalizeParam } from '../utils/params'
 import { searchWords } from '../utils/search'
 
 type ExpenseCategory = Expense['category']
@@ -82,19 +83,22 @@ const COST_MIX_TOTAL = COST_MIX_ROWS.reduce((s, row) => s + row.value, 0)
 
 /** Read a category from ?category= so other pages can deep-link a filtered expense list. */
 function categoryFromParam(value: string | null): 'all' | ExpenseCategory {
-  const match = CATEGORY_FILTERS.find((f) => f.id === value)
+  const wanted = normalizeParam(value)
+  const match = CATEGORY_FILTERS.find((f) => f.id === wanted)
   return match ? match.id : 'all'
 }
 
 /** Read ?scope=trip|fleet; anything else shows all scopes. */
 function scopeFromParam(value: string | null): ExpenseScope {
-  const match = SCOPE_FILTERS.find((f) => f.id === value)
+  const wanted = normalizeParam(value)
+  const match = SCOPE_FILTERS.find((f) => f.id === wanted)
   return match ? match.id : 'all'
 }
 
 /** Read ?sort=amount so links can open the biggest line items first; anything else is newest first. */
 function sortFromParam(value: string | null): ExpenseSort {
-  const match = SORT_OPTIONS.find((o) => o.id === value)
+  const wanted = normalizeParam(value)
+  const match = SORT_OPTIONS.find((o) => o.id === wanted)
   return match ? match.id : 'newest'
 }
 
@@ -109,7 +113,7 @@ export default function Finances() {
   const [query, setQuery] = useState(() => searchParams.get('q') ?? '')
   // ?trip=<trip id> narrows the list to one trip's costs (Trips cards link here). Unknown ids are ignored.
   const [tripFilter, setTripFilter] = useState<string | null>(() => {
-    const id = searchParams.get('trip')
+    const id = normalizeParam(searchParams.get('trip'))
     return id && tripById(id) ? id : null
   })
   const filterTrip = tripFilter ? tripById(tripFilter) : undefined
