@@ -87,14 +87,28 @@ function hasLicenceAlert(licenceExpiry: string) {
   return isExpired(licenceExpiry) || isDueSoon(licenceExpiry)
 }
 
+/** Drop a leading 0 or 00 91 dialling prefix from phone digits, e.g. "09822011455" or "098220". */
+function withoutDialPrefix(digits: string) {
+  if (/^0091[6-9]/.test(digits)) return digits.slice(4)
+  if (/^0[6-9]/.test(digits)) return digits.slice(1)
+  return digits
+}
+
 /**
  * True when a search looks like a phone number and its digits appear in the driver's phone,
  * so "9822011455", "+919822011455" and "98220-11455" all find "+91 98220 11455".
+ * Numbers dialled with a trunk 0 ("09822011455") or the 00 91 prefix are compared without it,
+ * since the stored +91 number has no 0 before the mobile digits.
  */
 function phoneMatches(phone: string, query: string) {
   if (!/^[\d\s+().-]+$/.test(query)) return false
   const digits = phoneDigits(query)
-  return digits.length >= 4 && phoneDigits(phone).includes(digits)
+  if (digits.length < 4) return false
+  const stored = phoneDigits(phone)
+  // Match as typed first, so partial +91 searches still work, then retry without a dialling prefix.
+  if (stored.includes(digits)) return true
+  const national = withoutDialPrefix(digits)
+  return national.length >= 4 && stored.includes(national)
 }
 
 /**
