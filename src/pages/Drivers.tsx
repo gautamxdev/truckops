@@ -9,7 +9,7 @@ import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
 import { dueInLabel, expiredAgoLabel, formatDateIn, isDueSoon, isExpired, overdueByLabel, todayIso } from '../utils/dates'
 import { normalizePlate, plateMatches } from '../utils/plates'
 import { phoneDigits, telHref, whatsappHref } from '../utils/phone'
-import { normalizeParam } from '../utils/params'
+import { isFlagParam, normalizeParam } from '../utils/params'
 import { searchWords } from '../utils/search'
 
 const STATUS_LABEL: Record<DriverStatus, string> = {
@@ -149,11 +149,11 @@ export default function Drivers() {
   // no driver qualifies, since the chip is hidden then and the filter could not be switched off.
   const [licenceAlertsOnly, setLicenceAlertsOnly] = useState(
     () =>
-      searchParams.get('licence') === '1' &&
+      isFlagParam(searchParams.get('licence')) &&
       drivers.some((d) => hasLicenceAlert(d.licenceExpiry)),
   )
   const [unassignedOnly, setUnassignedOnly] = useState(
-    () => searchParams.get('unassigned') === '1' && drivers.some((d) => !d.assignedTruckId),
+    () => isFlagParam(searchParams.get('unassigned')) && drivers.some((d) => !d.assignedTruckId),
   )
   // ?sort=experience_desc|licence_asc picks the order; unknown values keep name A–Z.
   const [sort, setSort] = useState<DriverSort>(() => parseSortParam(searchParams.get('sort')))

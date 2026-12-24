@@ -8,7 +8,7 @@ import type { Driver, Truck, TruckStatus } from '../types'
 import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
 import { dueInLabel, expiredAgoLabel, formatDateIn, isDueSoon, isExpired, todayIso } from '../utils/dates'
 import { plateMatches } from '../utils/plates'
-import { normalizeParam } from '../utils/params'
+import { isFlagParam, normalizeParam } from '../utils/params'
 import { searchWords } from '../utils/search'
 import { SERVICE_INTERVAL_KM, kmSinceService, kmUntilService, needsService } from '../utils/service'
 
@@ -158,10 +158,10 @@ export default function Trucks() {
   // ?alerts=1 opens with "Needs attention" on; ?docs=1 with "Docs alert" on. Ignored when no
   // truck qualifies, since the chip is hidden then and the filter could not be switched off.
   const [alertsOnly, setAlertsOnly] = useState(
-    () => searchParams.get('alerts') === '1' && trucks.some((t) => needsAttention(t)),
+    () => isFlagParam(searchParams.get('alerts')) && trucks.some((t) => needsAttention(t)),
   )
   const [docsOnly, setDocsOnly] = useState(
-    () => searchParams.get('docs') === '1' && trucks.some((t) => hasDocsAlert(t)),
+    () => isFlagParam(searchParams.get('docs')) && trucks.some((t) => hasDocsAlert(t)),
   )
   // ?sort=docs_asc|capacity_desc|service_desc|odometer_desc picks the order; unknown values keep plate A–Z.
   const [sort, setSort] = useState<TruckSort>(() => parseSortParam(searchParams.get('sort')))

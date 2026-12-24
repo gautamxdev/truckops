@@ -9,7 +9,7 @@ import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
 import { formatDateIn, overdueByLabel, todayIso } from '../utils/dates'
 import { telHref, whatsappHref } from '../utils/phone'
 import { plateMatches } from '../utils/plates'
-import { normalizeParam } from '../utils/params'
+import { isFlagParam, normalizeParam } from '../utils/params'
 import { searchWords } from '../utils/search'
 
 const STATUS_LABEL: Record<TripStatus, string> = {
@@ -144,13 +144,13 @@ export default function Trips() {
   // Flag deep links are ignored when no trip qualifies: the chip is hidden then, so the
   // filter could not be switched off and the page would open on an empty list.
   const [overdueOnly, setOverdueOnly] = useState(
-    () => searchParams.get('overdue') === '1' && trips.some((t) => isEtaOverdue(t)),
+    () => isFlagParam(searchParams.get('overdue')) && trips.some((t) => isEtaOverdue(t)),
   )
   const [thinMarginOnly, setThinMarginOnly] = useState(
-    () => searchParams.get('thin') === '1' && trips.some((t) => isThinMargin(t)),
+    () => isFlagParam(searchParams.get('thin')) && trips.some((t) => isThinMargin(t)),
   )
   const [balanceDueOnly, setBalanceDueOnly] = useState(
-    () => searchParams.get('balance') === '1' && trips.some((t) => hasBalanceDue(t)),
+    () => isFlagParam(searchParams.get('balance')) && trips.some((t) => hasBalanceDue(t)),
   )
   // ?sort=eta_asc|margin_pct_desc|balance_desc picks the order; unknown values keep latest departure.
   const [sort, setSort] = useState<TripSort>(() => parseSortParam(searchParams.get('sort')))

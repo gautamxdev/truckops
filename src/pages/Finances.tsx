@@ -15,7 +15,7 @@ import type { Expense } from '../types'
 import { formatDateIn, todayIso } from '../utils/dates'
 import { csvExportName, downloadCsv, toCsv } from '../utils/csv'
 import { plateMatches } from '../utils/plates'
-import { normalizeParam } from '../utils/params'
+import { isFlagParam, normalizeParam } from '../utils/params'
 import { searchWords } from '../utils/search'
 
 type ExpenseCategory = Expense['category']
@@ -122,7 +122,7 @@ export default function Finances() {
   // ?large=1 opens with the large-amount chip on; ignored when no line item is large, since the
   // chip is hidden then and the filter could not be switched off.
   const [largeOnly, setLargeOnly] = useState(
-    () => searchParams.get('large') === '1' && expenses.some((e) => isLargeExpense(e)),
+    () => isFlagParam(searchParams.get('large')) && expenses.some((e) => isLargeExpense(e)),
   )
 
   const settledFreight = trips
