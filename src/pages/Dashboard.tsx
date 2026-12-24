@@ -339,12 +339,29 @@ export default function Dashboard() {
               <h2 className="font-display font-semibold text-sm">Diesel & toll burn</h2>
             </div>
             <dl className="space-y-2 text-sm">
+              {/* Diesel and toll each map to one expense category, so they open that list in Finances. */}
               <div className="flex justify-between">
-                <dt className="text-slate-500">Diesel</dt>
+                <dt className="text-slate-500">
+                  <Link
+                    to="/app/finances?category=diesel"
+                    className="rounded text-sky-700 hover:text-sky-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
+                  >
+                    Diesel
+                    <span className="sr-only"> — show diesel expenses in Finances</span>
+                  </Link>
+                </dt>
                 <dd className="font-medium">{formatInr(financeSummary.dieselInr)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-slate-500">FASTag / toll</dt>
+                <dt className="text-slate-500">
+                  <Link
+                    to="/app/finances?category=toll"
+                    className="rounded text-sky-700 hover:text-sky-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
+                  >
+                    FASTag / toll
+                    <span className="sr-only"> — show toll expenses in Finances</span>
+                  </Link>
+                </dt>
                 <dd className="font-medium">{formatInr(financeSummary.tollInr)}</dd>
               </div>
               <div className="flex justify-between border-t border-slate-100 pt-2">
