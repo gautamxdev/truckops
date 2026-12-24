@@ -12,7 +12,7 @@ import {
   driverById,
 } from '../data/mock'
 import type { Trip } from '../types'
-import { daysUntil, formatDateIn, isDueSoon, isExpired, overdueByLabel, todayIso } from '../utils/dates'
+import { daysUntil, dueInLabel, expiredAgoLabel, formatDateIn, isDueSoon, isExpired, overdueByLabel, todayIso } from '../utils/dates'
 import { telHref, whatsappHref } from '../utils/phone'
 import { kmSinceService, needsService } from '../utils/service'
 
@@ -59,7 +59,7 @@ export default function Dashboard() {
         id: `${t.id}-fitness`,
         label: t.plate,
         kind: 'fitness',
-        detail: `fitness expired ${formatDateIn(t.fitnessExpiry)}`,
+        detail: `fitness expired ${formatDateIn(t.fitnessExpiry)} (${expiredAgoLabel(t.fitnessExpiry)})`,
         severity: 'expired',
         sortKey: daysUntil(t.fitnessExpiry),
       })
@@ -68,7 +68,7 @@ export default function Dashboard() {
         id: `${t.id}-fitness`,
         label: t.plate,
         kind: 'fitness',
-        detail: `fitness due ${formatDateIn(t.fitnessExpiry)}`,
+        detail: `fitness due ${formatDateIn(t.fitnessExpiry)} (${dueInLabel(t.fitnessExpiry)})`,
         severity: 'soon',
         sortKey: daysUntil(t.fitnessExpiry),
       })
@@ -78,7 +78,7 @@ export default function Dashboard() {
         id: `${t.id}-insurance`,
         label: t.plate,
         kind: 'insurance',
-        detail: `insurance expired ${formatDateIn(t.insuranceExpiry)}`,
+        detail: `insurance expired ${formatDateIn(t.insuranceExpiry)} (${expiredAgoLabel(t.insuranceExpiry)})`,
         severity: 'expired',
         sortKey: daysUntil(t.insuranceExpiry),
       })
@@ -87,7 +87,7 @@ export default function Dashboard() {
         id: `${t.id}-insurance`,
         label: t.plate,
         kind: 'insurance',
-        detail: `insurance due ${formatDateIn(t.insuranceExpiry)}`,
+        detail: `insurance due ${formatDateIn(t.insuranceExpiry)} (${dueInLabel(t.insuranceExpiry)})`,
         severity: 'soon',
         sortKey: daysUntil(t.insuranceExpiry),
       })
@@ -110,7 +110,7 @@ export default function Dashboard() {
         id: `${d.id}-licence`,
         label: d.name,
         kind: 'licence',
-        detail: `licence expired ${formatDateIn(d.licenceExpiry)}`,
+        detail: `licence expired ${formatDateIn(d.licenceExpiry)} (${expiredAgoLabel(d.licenceExpiry)})`,
         severity: 'expired',
         sortKey: daysUntil(d.licenceExpiry),
       })
@@ -119,7 +119,7 @@ export default function Dashboard() {
         id: `${d.id}-licence`,
         label: d.name,
         kind: 'licence',
-        detail: `licence due ${formatDateIn(d.licenceExpiry)}`,
+        detail: `licence due ${formatDateIn(d.licenceExpiry)} (${dueInLabel(d.licenceExpiry)})`,
         severity: 'soon',
         sortKey: daysUntil(d.licenceExpiry),
       })
