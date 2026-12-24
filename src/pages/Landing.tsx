@@ -131,7 +131,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="features" aria-labelledby="features-heading" className="border-t border-slate-800/80 bg-slate-900/40">
+        <section id="features" aria-labelledby="features-heading" className="scroll-mt-16 border-t border-slate-800/80 bg-slate-900/40">
           <div className="mx-auto max-w-6xl px-4 py-20">
             <div className="max-w-xl mb-12">
               <h2 id="features-heading" className="font-display text-3xl font-bold tracking-tight">
@@ -159,7 +159,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="how" aria-labelledby="how-heading" className="border-t border-slate-800/80">
+        <section id="how" aria-labelledby="how-heading" className="scroll-mt-16 border-t border-slate-800/80">
           <div className="mx-auto max-w-6xl px-4 py-20">
             <h2 id="how-heading" className="font-display text-3xl font-bold tracking-tight mb-10">
               A day on the road, in three screens
